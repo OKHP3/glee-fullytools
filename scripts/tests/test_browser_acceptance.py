@@ -116,8 +116,7 @@ def run_checks(browser, expect, args, results=None) -> list[dict]:
         assert page.title().strip(), f"Blank page title: {route}"
         wait_for_page_condition(page, "Boolean(window.gleeAnalytics)")
         page.wait_for_load_state("networkidle")
-        if page.locator(".glee-transition-dialog[open]").count():
-            page.locator("[data-transition-close]").click()
+        assert page.locator(".glee-transition-dialog").count() == 0
 
     def check(name, action, **context_options):
         context = browser.new_context(service_workers="block", reduced_motion="reduce",

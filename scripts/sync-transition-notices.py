@@ -12,6 +12,10 @@ from public_inventory import collect_indexable_html_files, derive_url
 ROOT = Path(__file__).resolve().parent.parent
 SUPPORTING = {"/", "/about/", "/contact/", "/ecosystem/", "/foundry/",
               "/legal/", "/persona/", "/showcase/", "/universe/"}
+LEGACY_DIALOG = re.compile(
+    r"^<!-- AUTOGEN:GPT-TRANSITION-DIALOG -->\n.*?^<!-- /AUTOGEN:GPT-TRANSITION-DIALOG -->\n",
+    re.M | re.S,
+)
 
 
 def block(name: str, content: str) -> str:
@@ -29,9 +33,13 @@ def replace_block(source: str, name: str, content: str, anchor: str) -> str:
 
 
 def synchronize(source: str, url: str) -> str:
+    source = LEGACY_DIALOG.sub("", source)
     affected = url.startswith("/toolbox/") or url in SUPPORTING
     catalog = url.startswith("/toolbox/")
     leaf = catalog and len(url.strip("/").split("/")) == 3
+    if catalog:
+        # The inline notice supersedes the old gate while catalog status still uses its markup.
+        source = re.sub(r'(<div class="construction-overlay")(?=\s+data-wip-key=)', r"\1 hidden", source)
     heading = re.search(r"<h1\b[^>]*>(.*?)</h1>", source, re.S)
     name = html.unescape(re.sub(r"<[^>]+>", "", heading[1])).strip() if heading else "this tool"
     context = (f"{html.escape(name)} is part of our original Custom GPT catalog. "
@@ -42,23 +50,12 @@ def synchronize(source: str, url: str) -> str:
   <p id="transition-notice-title" class="glee-transition-title">The ideas are staying. The platform is changing.</p>
   <p>{context}OpenAI has scheduled Custom GPT retirement for December 11, 2026. I am actively working to preserve and replatform these concepts as reusable Agent Skills and plugins.</p>
   <p class="glee-transition-detail">A catalog listing or an existing GPT link does not mean a replacement is ready. Each replacement will be reviewed and tested before its new destination is shared.</p>
-  <div class="glee-transition-actions"><a href="/next-chapter/">Read about the next chapter</a><button type="button" class="glee-transition-reopen" data-transition-open hidden>Show transition notice</button></div>
+  <a class="glee-transition-link" href="/next-chapter/">Read about the next chapter</a>
 </aside>'''
         main_tag = re.search(r'<main\b[^>]*\bid="main"[^>]*>', source)
         if not main_tag:
             raise ValueError(f"Missing main landmark: {url}")
         source = replace_block(source, "GPT-TRANSITION-NOTICE", notice, main_tag[0])
-        auto = "true" if url == "/" or catalog else "false"
-        dialog = f'''<dialog class="glee-transition-dialog" data-transition-auto="{auto}" aria-labelledby="transition-dialog-title" aria-describedby="transition-dialog-body">
-  <div class="glee-transition-dialog-content">
-    <p class="eyebrow">A note from Jamie</p>
-    <h2 id="transition-dialog-title">A new chapter for Glee-fully</h2>
-    <p id="transition-dialog-body">{context}OpenAI has scheduled Custom GPT retirement for December 11, 2026. I am actively working to carry the useful ideas, methods and learning forward into Agent Skills and plugins.</p>
-    <p>Building these GPTs taught me a great deal. Their platform is coming to an end, and the work is evolving. Replacements are in development; this notice does not announce a finished migration.</p>
-    <div class="glee-transition-actions"><a class="btn btn-primary" href="/next-chapter/">Explore the next chapter</a><button type="button" class="btn btn-secondary" data-transition-close autofocus>Continue browsing</button></div>
-  </div>
-</dialog>'''
-        source = replace_block(source, "GPT-TRANSITION-DIALOG", dialog, "</main>")
     footer = '<li><a href="/next-chapter/">Our next chapter</a></li>'
     # Keep the disclosure reachable from every indexed page, including Arcade and Search.
     footer_start = source.index('<footer')

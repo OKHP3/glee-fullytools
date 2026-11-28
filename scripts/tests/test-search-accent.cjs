@@ -32,12 +32,6 @@ function serve(request, response) {
   }
 }
 
-async function acknowledgeTransition(context) {
-  await context.addInitScript(() => {
-    sessionStorage.setItem('glee-gpt-transition-2026-09', 'acknowledged');
-  });
-}
-
 (async () => {
   const server = http.createServer(serve);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -45,7 +39,7 @@ async function acknowledgeTransition(context) {
   const browser = await chromium.launch({headless: true});
   try {
     // Hold the dynamic module until after the search overlay opens. The
-    // acknowledged fixture must stay usable even when initialization is late.
+    // search must stay usable even when brand initialization is late.
     const delayedContext = await browser.newContext({serviceWorkers: 'block'});
     let releaseModule;
     let markRequested;
@@ -54,7 +48,6 @@ async function acknowledgeTransition(context) {
     const moduleGate = new Promise(resolve => { releaseModule = resolve; });
     const moduleRequested = new Promise(resolve => { markRequested = resolve; });
     try {
-      await acknowledgeTransition(delayedContext);
       await delayedContext.route('**/*', route => {
         const url = new URL(route.request().url());
         return url.origin === base ? route.continue() : route.abort();
@@ -74,8 +67,8 @@ async function acknowledgeTransition(context) {
       await delayedPage.locator('.okh-search-trigger').click();
       assert.equal(await delayedPage.locator('.okh-search-overlay').getAttribute('data-open'), 'true');
       releaseModule();
-      await delayedPage.locator('[data-transition-open]').waitFor({state: 'visible'});
-      assert.equal(await delayedPage.locator('.glee-transition-dialog').evaluate(dialog => dialog.open), false);
+      await delayedPage.waitForFunction(() => Boolean(window.gleeAnalytics));
+      assert.equal(await delayedPage.locator('.glee-transition-dialog').count(), 0);
       assert.equal(await delayedPage.locator('.okh-search-overlay').getAttribute('data-open'), 'true');
       delayedModuleVerified = true;
     } finally {
@@ -84,7 +77,6 @@ async function acknowledgeTransition(context) {
       await delayedContext.close();
     }
     const context = await browser.newContext({serviceWorkers: 'block'});
-    await acknowledgeTransition(context);
     await context.route('**/*', route => {
       const url = new URL(route.request().url());
       return url.origin === base ? route.continue() : route.abort();
@@ -117,7 +109,6 @@ async function acknowledgeTransition(context) {
     evidence.joined_overlay = {route: chapter.url, titlePreserved: true, nearMissRejected: true};
 
     const fixtureContext = await browser.newContext({serviceWorkers: 'block'});
-    await acknowledgeTransition(fixtureContext);
     await fixtureContext.route('**/*', route => {
       const url = new URL(route.request().url());
       return url.origin === base ? route.continue() : route.abort();

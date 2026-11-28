@@ -21,25 +21,25 @@ class TransitionNoticeTests(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertIn('href="/next-chapter/"', source[source.index('<footer'):])
 
-    def test_all_catalog_entries_have_static_and_modal_disclosures(self):
+    def test_all_catalog_entries_have_inline_disclosures(self):
         catalog = [p for p in collect_indexable_html_files(ROOT) if derive_url(p, ROOT).startswith("/toolbox/")]
         self.assertEqual(len(catalog), 50)
         for page in catalog:
             with self.subTest(page=page):
                 source = page.read_text(encoding="utf-8")
                 self.assertEqual(source.count('class="glee-transition-notice container"'), 1)
-                self.assertEqual(source.count('class="glee-transition-dialog"'), 1)
-                self.assertIn('data-transition-auto="true"', source)
                 self.assertIn("December 11, 2026", source)
                 self.assertIn("does not mean a replacement is ready", source)
-                self.assertIn('data-transition-open hidden', source)
+                self.assertIn('class="glee-transition-link" href="/next-chapter/"', source)
+                self.assertNotRegex(source, r'class="construction-overlay"(?!\s+hidden\b)')
                 self.assertEqual(sync.synchronize(source, derive_url(page, ROOT)), source)
 
-    def test_unrelated_web_experience_and_search_do_not_auto_open(self):
-        for route in ("arcade", "search", "next-chapter"):
-            source = (ROOT / route / "index.html").read_text(encoding="utf-8")
-            self.assertNotIn('class="glee-transition-dialog"', source)
-            self.assertIn('href="/next-chapter/"', source)
+    def test_no_public_page_can_open_a_transition_dialog(self):
+        for page in collect_indexable_html_files(ROOT):
+            with self.subTest(page=page):
+                source = page.read_text(encoding="utf-8")
+                self.assertNotIn('class="glee-transition-dialog"', source)
+                self.assertNotRegex(source, r'\bdata-transition-(?:auto|open|close)\b')
 
     def test_landing_page_is_a_transition_page_with_its_own_identity(self):
         source = (ROOT / "next-chapter/index.html").read_text(encoding="utf-8")
@@ -50,25 +50,24 @@ class TransitionNoticeTests(unittest.TestCase):
         self.assertIn('https://glee-fully.tools/next-chapter/', source)
 
     def test_sync_preserves_external_destinations_and_publication_labels(self):
-        fixture = '''<main id="main" class="stripe-bg"><h1>Example Tool</h1>
+        fixture = '''<div class="construction-overlay" data-wip-key="example"></div>
+        <main id="main" class="stripe-bg"><h1>Example Tool</h1>
         <a class="btn btn-primary" href="https://chatgpt.com/g/g-123-example">Launch</a>
         <span data-status="beta">Beta</span></main>
         <footer><ul><li><a href="/search/">Search</a></li></ul></footer>'''
         result = sync.synchronize(fixture, "/toolbox/01-careers/01a-example/")
         self.assertIn('<a class="btn btn-primary" href="https://chatgpt.com/g/g-123-example">Launch</a>', result)
         self.assertIn('<span data-status="beta">Beta</span>', result)
+        self.assertIn('<div class="construction-overlay" hidden data-wip-key="example">', result)
         self.assertIn("Example Tool is part of our original Custom GPT catalog", result)
         self.assertEqual(sync.synchronize(result, "/toolbox/01-careers/01a-example/"), result)
 
-    def test_dialog_has_native_focus_and_keyboard_close_semantics(self):
+    def test_homepage_inline_notice_has_accessible_name_and_link(self):
         source = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertRegex(source, r'<dialog[^>]*aria-labelledby="transition-dialog-title"[^>]*aria-describedby="transition-dialog-body"')
-        self.assertIn("data-transition-close autofocus", source)
-        runtime = (ROOT / "assets/js/glee-site-enhancements.js").read_text(encoding="utf-8")
-        self.assertIn("transitionDialog.showModal()", runtime)
-        self.assertIn('transitionDialog.addEventListener("close", rememberTransition)', runtime)
-        self.assertIn("sessionStorage", runtime)
-        self.assertIn("document.prerendering", runtime)
+        notice = re.search(r'<aside[^>]*aria-labelledby="transition-notice-title".*?</aside>', source, re.S)
+        self.assertIsNotNone(notice)
+        self.assertIn('id="transition-notice-title"', notice[0])
+        self.assertIn('href="/next-chapter/"', notice[0])
 
 
 if __name__ == "__main__":
