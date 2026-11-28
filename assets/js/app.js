@@ -430,10 +430,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ── 3. GLEE · Under-construction overlay gate ────────────────────────────
   // Used on glee-fully.tools toolbox pages that are live-but-not-finished.
-  // No-op on pages without `.construction-overlay`.
-  const constructionOverlay = document.querySelector(".construction-overlay");
+  // Only initialize overlays that the page exposes.
+  const constructionOverlay = document.querySelector(".construction-overlay:not([hidden])");
 
-  if (constructionOverlay && !document.querySelector(".glee-transition-dialog")) {
+  if (constructionOverlay) {
     constructionOverlay.setAttribute("role", "dialog");
     constructionOverlay.setAttribute("aria-modal", "true");
     constructionOverlay.setAttribute("aria-label", "Work-in-progress page notice");
@@ -1310,7 +1310,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function loadBrandModule() {
     const body = document.body;
     const moduleUrl = body.classList.contains("glee-main")
-      ? "/assets/js/glee-site-enhancements.js?v=c5b68314"
+      ? "/assets/js/glee-site-enhancements.js?v=ebfa263e"
       : body.classList.contains("askjamie-main")
         ? "/assets/js/askjamie-analytics.js"
         : null;

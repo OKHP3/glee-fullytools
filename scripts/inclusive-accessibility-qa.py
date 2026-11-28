@@ -5,7 +5,7 @@ This is intentionally a small, static-site regression suite rather than a
 claim of universal WCAG conformance. It exercises the journeys that can be
 proved in a headless Chromium browser:
 
-* keyboard navigation, focus return, focus rings, search status, and the WIP gate
+* keyboard navigation, focus return, focus rings, search status, and optional transition reading
 * accessibility-tree landmarks and names
 * 200% layout zoom, reduced motion, denied storage, and JavaScript disabled
 * accented search input and no-JavaScript form recovery
@@ -201,8 +201,6 @@ def main() -> int:
         page = context.new_page()
         page.goto(args.base + "/", wait_until="domcontentloaded")
         page.wait_for_timeout(250)
-        if page.locator(".glee-transition-dialog[open]").count():
-            page.locator("[data-transition-close]").click()
         page.locator(".nav-toggle").focus()
         page.keyboard.press("Enter")
         opened = page.evaluate(
@@ -239,8 +237,6 @@ def main() -> int:
         page = context.new_page()
         page.goto(args.base + "/", wait_until="domcontentloaded")
         page.wait_for_timeout(250)
-        if page.locator(".glee-transition-dialog[open]").count():
-            page.locator("[data-transition-close]").click()
         page.locator(".okh-search-trigger").focus()
         page.keyboard.press("Control+K")
         page.locator(".okh-search-input").fill("résumé")
@@ -271,39 +267,30 @@ def main() -> int:
         ), search_result)
         context.close()
 
-        # Transition gate: direct entry focus, native modal isolation, Escape,
-        # and explicit reopening after session acknowledgment.
-        context = browser.new_context(viewport={"width": 375, "height": 812})
-        page = context.new_page()
-        page.goto(args.base + ROUTES["construction"], wait_until="domcontentloaded")
-        page.locator(".glee-transition-dialog[open]").wait_for()
-        initial_focus = page.evaluate(
-            "() => document.activeElement?.matches('[data-transition-close]')"
-        )
-        focus_stays_modal = True
-        for key in ["Tab", "Tab", "Shift+Tab", "Shift+Tab"]:
-            page.keyboard.press(key)
-            focus_stays_modal = focus_stays_modal and page.evaluate(
-                "() => document.querySelector('.glee-transition-dialog').contains(document.activeElement) "
-                "|| document.activeElement === document.body"
+        # Visitors can follow the notice as a normal link on direct entry,
+        # including when JavaScript is disabled.
+        for javascript in (True, False):
+            context = browser.new_context(
+                viewport={"width": 375, "height": 812}, java_script_enabled=javascript,
             )
-        page.keyboard.press("Escape")
-        dismissed = page.evaluate(
-            "() => !document.querySelector('.glee-transition-dialog').open "
-            "&& getComputedStyle(document.querySelector('.construction-overlay')).display === 'none'"
-        )
-        page.locator("[data-transition-open]").click()
-        reopened = page.locator(".glee-transition-dialog[open]").count() == 1
-        page.locator("[data-transition-close]").click()
-        record(results, "transition gate: modal focus, Escape, reopening and dismissal", (
-            initial_focus and focus_stays_modal and dismissed and reopened
-        ), {
-            "initial_focus": initial_focus,
-            "focus_stays_modal": focus_stays_modal,
-            "dismissed_without_old_gate": dismissed,
-            "reopened": reopened,
-        })
-        context.close()
+            page = context.new_page()
+            page.goto(args.base + ROUTES["construction"], wait_until="load")
+            notice_link = page.get_by_role("link", name="Read about the next chapter")
+            has_dialog = page.locator(".glee-transition-dialog").count() > 0
+            has_overlay = page.locator(".construction-overlay").is_visible()
+            notice_link.press("Enter")
+            page.wait_for_url(args.base + "/next-chapter/")
+            chapter_reached = page.get_by_role("heading", level=1).is_visible()
+            mode = "with JavaScript" if javascript else "without JavaScript"
+            record(results, f"transition: inline link works on direct entry {mode}", (
+                not has_dialog and not has_overlay and chapter_reached
+            ), {
+                "javascript": javascript,
+                "has_dialog": has_dialog,
+                "has_construction_overlay": has_overlay,
+                "chapter_reached": chapter_reached,
+            })
+            context.close()
 
         # A 640px layout viewport is the browser-layout equivalent of viewing
         # a 1280px desktop at 200% zoom. This makes responsive media queries
@@ -357,8 +344,7 @@ def main() -> int:
         ), motion)
         context.close()
 
-        # Denied storage: load and interact with both the brand toggle and the
-        # construction gate without a SecurityError aborting page setup.
+        # Denied storage: the brand toggle and search still initialize.
         context = browser.new_context(viewport={"width": 1280, "height": 800})
         context.add_init_script(
             """Object.defineProperty(window, 'localStorage', {
@@ -371,8 +357,6 @@ def main() -> int:
         page.on("pageerror", lambda error: storage_errors.append(str(error)))
         page.goto(args.base + "/", wait_until="domcontentloaded")
         page.wait_for_timeout(250)
-        if page.locator(".glee-transition-dialog[open]").count():
-            page.locator("[data-transition-close]").click()
         page.locator(".glee-color-toggle").click()
         storage_ready = page.evaluate(
             "() => Boolean(document.querySelector('.okh-search-trigger') "

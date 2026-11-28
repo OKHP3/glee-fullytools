@@ -14,7 +14,7 @@ their vision, phase, and inventory language must agree with this contract.
 
 OpenAI's [retirement and migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq), checked September 29, 2026, schedules standard Custom GPT retirement for December 11, 2026. Qualified Enterprise deferrals are workspace-specific.
 
-The owner is actively preserving and replatforming concepts as reusable Agent Skills and plugins. The [public next chapter page](/next-chapter/) explains this direction. The homepage and catalog direct-entry modal is dismissible once per browser-tab session. All 50 catalog pages and nine supporting pages retain static disclosures without JavaScript. Every indexed page links to the transition page.
+The owner is actively preserving and replatforming concepts as reusable Agent Skills and plugins. The [public next chapter page](/next-chapter/) explains this direction. All 50 catalog pages and nine supporting pages present inline disclosures that work without JavaScript. Every indexed page links to the transition page.
 
 The original publication register remains historical catalog state. It does not certify skill or plugin readiness. A replacement needs separately recorded review, tests and access verification before a new launch destination is announced. Legacy GPT links remain unchanged during this notice release; their external availability is unverified.
 

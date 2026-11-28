@@ -63,10 +63,6 @@ const server = http.createServer(async (request, response) => {
       await probe.close();
       if (nativeTabDestination !== 'link') report.limitations.push({ engine,
         coverage: 'Next-link Tab navigation NOT RUN: native browser Tab excludes anchors even in an isolated HTML fixture.' });
-      async function dismissTransition() {
-        const dialog = page.locator('.glee-transition-dialog[open]');
-        if (await dialog.count()) await dialog.locator('[data-transition-close]').click();
-      }
       const pageErrors = [];
       page.on('pageerror', error => pageErrors.push(error.message));
       for (const route of ['/', '/toolbox/01-discovered-careers/',
@@ -76,6 +72,8 @@ const server = http.createServer(async (request, response) => {
           const response = await page.goto(base + route, { waitUntil: 'load' });
           assert.equal(response.status(), 200);
           await page.locator('h1').waitFor({ state: 'visible' });
+          assert.equal(await page.locator('.glee-transition-dialog').count(), 0);
+          assert.equal(await page.locator('.construction-overlay').isVisible(), false);
           const metrics = await page.evaluate(() => ({ title: document.title,
             overflow: document.documentElement.scrollWidth > innerWidth + 1 }));
           assert.equal(metrics.overflow, false);
@@ -100,7 +98,6 @@ const server = http.createServer(async (request, response) => {
         await page.waitForURL(base + selected);
         const notice = page.locator('[data-wip-dismiss]');
         if (await notice.isVisible()) await notice.click();
-        await dismissTransition();
         const trigger = page.locator('.okh-search-trigger');
         await trigger.click();
         assert.equal(await page.locator('.okh-search-overlay').getAttribute('aria-label'), 'Search Glee‑fully Tools');
@@ -115,7 +112,6 @@ const server = http.createServer(async (request, response) => {
       for (const method of ['pointer', 'keyboard', 'shortcut', 'immediate-close']) {
         await check('modal focus return ' + method, async () => {
           await page.goto(base + '/', { waitUntil: 'load' });
-          await dismissTransition();
           const trigger = page.locator('.okh-search-trigger');
           await trigger.waitFor({ state: 'visible' });
           if (method === 'pointer') {
