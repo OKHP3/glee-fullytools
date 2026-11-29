@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -108,11 +109,18 @@ def fetch(url):
     if urllib.parse.urlparse(url).hostname == "api.github.com" and os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
     request = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(request, timeout=25) as response:
-        body = response.read()
-        if response.headers.get("Content-Encoding") == "gzip" or body[:2] == b"\x1f\x8b":
-            body = gzip.decompress(body)
-        text = body.decode("utf-8")
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                body = response.read()
+                encoding = response.headers.get("Content-Encoding")
+            break
+        except (TimeoutError, urllib.error.URLError) as error:
+            if attempt or not isinstance(getattr(error, "reason", error), TimeoutError):
+                raise
+    if encoding == "gzip" or body[:2] == b"\x1f\x8b":
+        body = gzip.decompress(body)
+    text = body.decode("utf-8")
     return text if url == PYTHON_FEED else json.loads(text)
 
 

@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 import gzip
 import io
+from urllib.error import URLError
 
 SPEC = importlib.util.spec_from_file_location("versions", Path(__file__).resolve().parents[1] / "technology-versions.py")
 versions = importlib.util.module_from_spec(SPEC)
@@ -119,6 +120,19 @@ class TechnologyVersionsTests(unittest.TestCase):
         self.assertEqual(item["latest_stable"], "26.9.0")
         self.assertEqual(item["update_target"], "24.21.0")
         self.assertEqual(item["status"], "current")
+
+    def test_transient_timeout_retries_once(self):
+        url = "https://pypi.org/pypi/Pillow/json"
+        response = io.BytesIO(b'{"releases": {}}')
+        response.headers = {}
+        timeout = URLError(TimeoutError("handshake timed out"))
+        with patch.object(versions.urllib.request, "urlopen", side_effect=[timeout, response]) as opener:
+            self.assertEqual(versions.fetch(url), {"releases": {}})
+            self.assertEqual(opener.call_count, 2)
+        with patch.object(versions.urllib.request, "urlopen", side_effect=timeout) as opener:
+            with self.assertRaises(URLError):
+                versions.fetch(url)
+            self.assertEqual(opener.call_count, 2)
 
     def test_gzip_download_feed_is_decoded(self):
         response = io.BytesIO(gzip.compress(b"Python 3.14.7<"))
