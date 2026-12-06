@@ -897,9 +897,12 @@ def monitor_repository(
             continue
 
         try:
+            # Only the comparison status is needed. GitHub sends changed-file
+            # patches on the first page, so request one commit beyond it.
             compare_url = (
                 f"{api_url.rstrip('/')}/repos/{repository}/compare/"
                 f"{RETENTION_POLICY_COMMIT}...{quote(commit, safe='')}"
+                "?per_page=1&page=2"
             )
             comparison, _ = _fetch_metadata_page(
                 compare_url,

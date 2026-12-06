@@ -1161,6 +1161,7 @@ class PagesValidationEvidenceTests(unittest.TestCase):
             if "/workflows/pages.yml/runs?" in url:
                 return {"workflow_runs": [legacy_run]}, None
             if "/compare/" in url:
+                self.assertTrue(url.endswith("?per_page=1&page=2"), url)
                 return {"status": "behind"}, None
             artifact_requests.append(url)
             return {"artifacts": []}, None
