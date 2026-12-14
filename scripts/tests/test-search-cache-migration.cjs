@@ -5,23 +5,57 @@ const http = require('node:http');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { once } = require('node:events');
-const vm = require('node:vm');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '../..');
 const app = fs.readFileSync(path.join(root, 'assets/js/app.js'), 'utf8');
-const selection = app.slice(app.indexOf('  const SEARCH_INDEXES'), app.indexOf('  const usesEnglishFallback'));
 
-test('search metadata is a hash only and preserves locale routing', () => {
-  const selected = (lang, content) => vm.runInNewContext(selection + '\nINDEX_URL;', {
-    document: { documentElement: { lang }, querySelector: () => content === null ? null : { content } },
-  });
-  assert.equal(selected('en-US', '1234abcd'), '/assets/data/search-index.json?v=1234abcd');
-  assert.equal(selected('de-DE', '1234abcd'), '/assets/data/search-index.json?v=1234abcd');
-  assert.equal(selected('es-MX', '1234abcd'), '/assets/data/search-index.json?v=1234abcd');
-  assert.equal(selected('fr-FR', '1234abcd'), '/assets/data/search-index.fr.json');
-  for (const invalid of [null, '', 'https://foreign.example/index.json', '1234ABCD', '1234abcd&x=1']) {
-    assert.equal(selected('en-US', invalid), '/assets/data/search-index.json');
+test('search metadata is a hash only and preserves locale routing', async t => {
+  const base = 'https://glee.test';
+  const english = '/assets/data/search-index.json';
+  const versioned = english + '?v=1234abcd';
+  const invalid = [null, '', 'https://foreign.example/index.json', '1234ABCD', '1234abcd&x=1'];
+  const browser = await chromium.launch();
+  try {
+    for (const [lang, content, expected] of [
+      ['en-US', '1234abcd', versioned],
+      ['de-DE', '1234abcd', versioned],
+      ['es-MX', '1234abcd', versioned],
+      ['fr-FR', '1234abcd', '/assets/data/search-index.fr.json'],
+      ...invalid.map(value => ['en-US', value, english]),
+    ]) {
+      await t.test(`${lang} metadata ${JSON.stringify(content)}`, async () => {
+        const page = await browser.newPage({ serviceWorkers: 'block' });
+        try {
+          const requests = [];
+          const meta = content === null ? '' : `<meta name="search-index-version" content="${content}">`;
+          await page.route('**/*', route => {
+            const request = route.request();
+            if (request.url() === base + '/search/?q=probe') {
+              return route.fulfill({ contentType: 'text/html', body: `<!doctype html>
+                <html lang="${lang}"><head>${meta}<script defer src="/assets/js/app.js"></script></head>
+                <body class="glee-main"><main><input data-glee-search-inline-input>
+                <p data-glee-search-inline-status></p><ul data-glee-search-inline-results></ul></main></body></html>` });
+            }
+            if (request.url() === base + '/assets/js/app.js') {
+              return route.fulfill({ contentType: 'text/javascript', body: app });
+            }
+            if (request.resourceType() === 'fetch') {
+              requests.push(request.url());
+              return route.fulfill({ json: { pages: [{ title: 'Catalog probe', url: '/foundry/' }] } });
+            }
+            return route.abort();
+          });
+          await page.goto(base + '/search/?q=probe');
+          await page.locator('[data-glee-search-inline-results] a[href="/foundry/"]').waitFor({ timeout: 5000 });
+          assert.deepEqual(requests, [base + expected]);
+        } finally {
+          await page.close();
+        }
+      });
+    }
+  } finally {
+    await browser.close();
   }
 });
 
