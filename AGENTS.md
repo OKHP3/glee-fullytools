@@ -25,7 +25,7 @@ invariant).
 | Type | Website / Suite Root |
 | Status | Active |
 | GitHub | https://github.com/OKHP3/Glee-fullyTools |
-| Notion Anchor | https://app.notion.com/p/2cc812e0ced480f3862af0b8caee1aa8 |
+| Catalog and transition record | [docs/suite-promise.md](docs/suite-promise.md) and [docs/tool-catalog.md](docs/tool-catalog.md), kept here so this repository does not depend on Notion |
 
 **Purpose:** Root website for the Glee-fully personalizable GPT tools suite. Serves as the public hub and entry point for all Glee-fully tool branches.
 
