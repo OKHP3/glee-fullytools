@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from public_inventory import expected_public_top_level, forbidden_artifact_parts
+from public_inventory import expected_public_top_level, forbidden_artifact_parts, verified_font_paths
 
 PUBLIC_DOCUMENTATION_PATHS = {
     "docs",
@@ -29,10 +29,14 @@ def check_artifact(root: Path) -> list[str]:
             issues.append(f"forbidden artifact path: {relative}")
     assets = root / "assets"
     if assets.is_dir():
-        allowed_assets = {"css", "data", "img", "js", "vendor"}
+        allowed_assets = {"css", "data", "fonts", "img", "js", "vendor"}
         for child in assets.iterdir():
             if child.name not in allowed_assets:
                 issues.append(f"assets path is not in the public allowlist: {child.relative_to(root).as_posix()}")
+    try:
+        verified_font_paths(root)
+    except (OSError, ValueError) as error:
+        issues.append(str(error))
     provenance = root / "release-provenance.json"
     if not provenance.is_file():
         issues.append("release-provenance.json is missing")

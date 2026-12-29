@@ -1,9 +1,15 @@
 """Public staging and transfer boundary regressions using small local fixtures."""
 import importlib.util
+import shutil
+import sys
 import tempfile
 import tarfile
 import unittest
 from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
 
 SPEC = importlib.util.spec_from_file_location(
     "public_artifact", Path(__file__).resolve().parents[1] / "public-artifact.py")
@@ -19,6 +25,7 @@ class PublicArtifactTests(unittest.TestCase):
         self.source = Path(self.temp.name) / "source"
         self.output = Path(self.temp.name) / "public"
         self.source.mkdir()
+        shutil.copytree(SCRIPTS.parent / "assets/fonts", self.source / "assets/fonts", symlinks=True)
         for name in artifact.ROOT_FILES | {".well-known/security.txt"}:
             self.write(name, "public")
         self.write(".nojekyll", "")
@@ -39,6 +46,52 @@ class PublicArtifactTests(unittest.TestCase):
 
     def stage(self):
         artifact.stage(self.source, self.output, {"commit": COMMIT})
+
+    def test_shared_fonts_and_licenses_survive_staging_and_transfer(self):
+        fonts = self.source / "assets/fonts"
+        self.assertEqual(len(list(fonts.glob("*.woff2"))), 11)
+        self.assertEqual(len(list(fonts.glob("*-license.txt"))), 3)
+        self.write("assets/css/theme.css", '@font-face{src:url("/assets/fonts/dm-sans-400-latin.woff2")}')
+        self.stage()
+        for path in fonts.iterdir():
+            name = path.relative_to(self.source).as_posix()
+            self.assertTrue(artifact.is_public(name), name)
+            self.assertEqual((self.output / name).read_bytes(), path.read_bytes())
+        for private in ("private.woff2", "provenance.json", "extra-license.txt"):
+            self.assertFalse(artifact.is_public("assets/fonts/" + private))
+        license_file = self.output / "assets/fonts/dm-sans-license.txt"
+        license_file.unlink()
+        with self.assertRaisesRegex(ValueError, "dm-sans-license.txt"):
+            artifact.verify(self.source, self.output, COMMIT)
+
+    def test_reject_missing_or_modified_font_and_license_in_checkout(self):
+        for name in ("dm-sans-400-latin.woff2", "dm-sans-license.txt"):
+            with self.subTest(name=name):
+                path = self.source / "assets/fonts" / name
+                original = path.read_bytes()
+                path.unlink()
+                with self.assertRaisesRegex(ValueError, name):
+                    artifact.inventory(self.source)
+                path.write_bytes(original + b"x")
+                with self.assertRaisesRegex(ValueError, name):
+                    artifact.inventory(self.source)
+                path.write_bytes(original)
+
+    def test_unreviewed_fonts_cannot_enter_staging(self):
+        self.write("assets/fonts/extra.woff2", "not a reviewed subset")
+        with self.assertRaisesRegex(ValueError, "extra.woff2"):
+            self.stage()
+
+    def test_reject_link_to_identical_font_bytes(self):
+        font = self.source / "assets/fonts/dm-sans-400-latin.woff2"
+        other = self.source / "outside.woff2"
+        font.rename(other)
+        try:
+            font.symlink_to(other)
+        except OSError:
+            self.skipTest("host does not allow creating test symlinks")
+        with self.assertRaisesRegex(ValueError, "link|reparse"):
+            self.stage()
 
     def test_only_reviewed_public_inventory_is_staged(self):
         self.write("next-chapter/index.html", '<h1>Our next chapter</h1>')

@@ -14,12 +14,13 @@ import json
 import os
 import re
 import shutil
-import stat
 import tarfile
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urljoin, urlsplit
 import xml.etree.ElementTree as ET
+
+from public_inventory import SHARED_FONTS, safe_path, verified_font_paths
 
 ROOT_FILES = {
     "index.html", "404.html", "offline.html", "under-construction.html",
@@ -52,6 +53,8 @@ def is_public(name: str) -> bool:
     if len(path.parts) < 3 or path.parts[0] != "assets":
         return False
     family = path.parts[1]
+    if family == "fonts":
+        return len(path.parts) == 3 and path.name in SHARED_FONTS and name == path.as_posix()
     if family == "css":
         return path.suffix == ".css"
     if family == "js":
@@ -66,15 +69,6 @@ def is_public(name: str) -> bool:
     if family == "downloads":
         return name in DOWNLOAD_FILES
     return False
-
-
-def safe_path(path: Path, root: Path) -> None:
-    """Reject symlinks and Windows junction/reparse points before reading."""
-    info = path.lstat()
-    if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
-        raise ValueError(f"link or reparse point is not allowed: {path}")
-    if not path.resolve().is_relative_to(root.resolve()):
-        raise ValueError(f"path escapes artifact boundary: {path}")
 
 
 def files_below(root: Path):
@@ -121,6 +115,7 @@ def inventory(source: Path) -> set[str]:
                 relative = path.relative_to(source).as_posix()
                 if is_public(relative):
                     result.add(relative)
+    result.update(verified_font_paths(source))
     return result
 
 

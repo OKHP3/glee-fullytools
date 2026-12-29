@@ -1,6 +1,7 @@
 import json
 import importlib.util
 import re
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +32,7 @@ ARTIFACT_SPEC.loader.exec_module(ARTIFACT)
 
 
 def write_minimal_artifact(root: Path, *, include_approval_record: bool = True) -> None:
+    shutil.copytree(SCRIPTS.parent / "assets/fonts", root / "assets/fonts", symlinks=True)
     (root / "release-provenance.json").write_text("{}", encoding="utf-8")
     (root / "index.html").write_text("<!doctype html>", encoding="utf-8")
     if include_approval_record:
@@ -203,6 +205,23 @@ def inverse(url, root):
             root = Path(directory)
             write_minimal_artifact(root)
             self.assertEqual(ARTIFACT.check_artifact(root), [])
+
+    def test_font_directory_is_not_a_blanket_public_exception(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_minimal_artifact(root)
+            folder = root / "assets/fonts"
+            for extra in ("unknown.woff2", "provenance.json", "private.txt"):
+                with self.subTest(extra=extra):
+                    path = folder / extra
+                    path.write_bytes(b"unreviewed")
+                    self.assertTrue(any(extra in issue for issue in ARTIFACT.check_artifact(root)))
+                    path.unlink()
+            license_file = folder / "dm-sans-license.txt"
+            license_file.write_bytes(b"changed")
+            self.assertTrue(any(license_file.name in issue for issue in ARTIFACT.check_artifact(root)))
+            license_file.unlink()
+            self.assertTrue(any(license_file.name in issue for issue in ARTIFACT.check_artifact(root)))
 
     def test_artifact_policy_requires_organization_approval_record(self):
         with tempfile.TemporaryDirectory() as directory:
