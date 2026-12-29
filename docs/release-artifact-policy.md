@@ -1,22 +1,22 @@
 # GitHub Pages public-content policy
 
-The Pages workflow publishes a generated `dist-pages/` directory, not the
-repository checkout. The artifact must contain only the public site and the
-release provenance record.
+The Pages workflow publishes a staged copy of the public site with its release
+provenance record.
 
 ## Boundary
 
-The allowlist is defined in `scripts/public_inventory.py` and enforced by
-`scripts/check-pages-artifact.py`. The workflow copies the public checkout while
-excluding internal, sensitive, and development-only paths, then runs the policy
-check **after** adding `release-provenance.json` and before uploading.
+`scripts/public-artifact.py` stages the allowed files and verifies their bytes,
+references, commit, and Pages archive. The builder and
+`scripts/check-pages-artifact.py` share the font checks in
+`scripts/public_inventory.py`.
 
 The policy rejects:
 
 - repository metadata and automation (`.git/`, `.github/`, `.agents/`, `.local/`,
   `scripts/`, and editor/cache directories);
 - package manifests, dependency installs, configuration, and source attachments;
-- `docs/`, audit reports, templates, downloads, and other maintainer material;
+- maintainer material, including audit reports, templates, downloads and all
+  documentation except the required `docs/organization-identity-approval.json`;
 - any unexpected top-level path;
 - a missing `release-provenance.json`.
 
@@ -24,15 +24,21 @@ Public runtime data under `assets/css/`, `assets/data/`, `assets/img/`,
 `assets/js/`, and `assets/vendor/` remains allowed. `assets/audit/` and
 `assets/docs/` are excluded by the copy policy and rejected if they reappear.
 
+The shared stylesheet needs eleven WOFF2 subsets and three matching Open Font
+License texts. Both checks require exactly those files in `assets/fonts/`,
+with hashes matching the reviewed OverKill Hill revision recorded in
+`scripts/public_inventory.py`. Preserve the license line endings. Keep source
+metadata out of the public directory. Packaging these files leaves the current
+Glee typography and stylesheet unchanged.
+
 ## Local check
 
-The check requires the same provenance file that the workflow injects:
+Run the policy and transfer tests from the repository root. They use temporary
+fixtures with the required records, fonts and licenses.
 
 ```bash
-rm -rf /tmp/pages-policy-fixture
-mkdir -p /tmp/pages-policy-fixture
-printf '{"commit":"local-check"}\n' > /tmp/pages-policy-fixture/release-provenance.json
-python3 scripts/check-pages-artifact.py /tmp/pages-policy-fixture
+python3 -m unittest scripts.tests.test_public_inventory
+python3 scripts/tests/test_public_artifact.py
 ```
 
 The workflow's actual artifact check is the release evidence. A local fixture
