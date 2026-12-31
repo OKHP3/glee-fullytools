@@ -220,6 +220,11 @@ jobs:
           node --test scripts/tests/test-sw-resilience.cjs
           node scripts/tests/test-sw-bootstrap.cjs
 
+      - name: Stage the public files the way the publish run does
+        run: |
+          python3 scripts/public-artifact.py stage --output "$RUNNER_TEMP/glee-public-site"
+          python3 scripts/check-pages-artifact.py "$RUNNER_TEMP/glee-public-site"
+
       - name: Check skill identities and branch-audit regressions
         run: |
           python3 .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py --skills-dir .agents/skills --check --quiet

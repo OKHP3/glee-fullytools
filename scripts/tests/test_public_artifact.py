@@ -144,6 +144,19 @@ class PublicArtifactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing.svg"):
             self.stage()
 
+    def test_sibling_site_import_is_required_only_with_a_matching_page(self):
+        self.write("assets/js/app.js", "import('/assets/js/brandguard-fonts.js').catch(() => {});")
+        self.stage()
+        shutil.rmtree(self.output)
+        self.write("search/index.html", '<body class="askjamie-main"><h1>Search</h1></body>')
+        with self.assertRaisesRegex(ValueError, "brandguard-fonts.js"):
+            self.stage()
+
+    def test_other_missing_runtime_imports_still_fail(self):
+        self.write("assets/js/app.js", "import('/assets/js/not-here.js');")
+        with self.assertRaisesRegex(ValueError, "not-here.js"):
+            self.stage()
+
     def test_source_links_to_excluded_development_content_fail(self):
         self.write("README.md", "development")
         self.write("index.html", '<a href="/README.md">Unreviewed download</a>')
