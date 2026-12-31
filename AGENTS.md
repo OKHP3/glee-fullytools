@@ -151,14 +151,15 @@ The following governance files were created during the 14-skill compliance pass:
   `brand-styles/profiles/glee-fully.yaml` is the active Glee-fully brand profile.
   Do not hand-edit the profile — use the brand-style-registry skill workflow instead.
 
-> **AGENTS.md sync circuit** — This file is one of three kept in lockstep.
-> Any structural edit to sections 1–5 must be propagated to the other two repos
-> before the session closes. Section 2.2.1 (per-site inventory) is intentionally
-> site-specific and does not need to match line-for-line.
+> **AGENTS.md sync circuit:** [OverKill Hill's `AGENTS.md`](https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md)
+> is the primary authority. When this file is silent or ambiguous on any
+> governance matter, follow that one. It also lists the sibling repos and how each
+> carries the shared rules.
 >
-> - **OverKill Hill P³:** https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md
-> - **AskJamie™:** https://github.com/OKHP3/AskJamie/blob/main/AGENTS.md
-> - **Glee-fully Tools:** https://github.com/OKHP3/Glee-fullyTools/blob/main/AGENTS.md
+> Sections 0, 1, 2.1, 3, 4, and 7 are universal. This file writes them out, but the
+> guides do not have to match line for line. Change a universal rule there first,
+> then here. Section 2.2.1 (per-site inventory) and Section 6 (brand contract)
+> belong to this site.
 
 ---
 
@@ -166,7 +167,7 @@ The following governance files were created during the 14-skill compliance pass:
 **Brand:** Glee-fully Tools (Coral / Cream)
 **Body scope class:** `glee-main` (pages set `<body class="glee-main">`)
 **Canonical stylesheet:** https://raw.githubusercontent.com/OKHP3/OverKill-Hill/main/assets/css/theme.css
-**Version:** 2.3
+**Version:** 2.4
 
 This section governs how files and folders are named, what structure all sibling
 repos share, what counts as detritus, and the brand contract this repo serves.
@@ -554,7 +555,8 @@ Expected files:
 - ~~`sparkle-loader.js`~~ -- **removed 2026-05-28**; logic merged into `app.js`.
   Banner content is now driven by `assets/data/sparkle.json` loaded at runtime by `app.js`.
 
-Do not add vendor libraries here -- load from CDN per the static-only constraint.
+Do not add vendor libraries here. A pinned, self-hosted library goes in
+`assets/vendor/<name>/`, as Mermaid does.
 
 ---
 
@@ -762,9 +764,7 @@ by default and must be gitignored, moved to a proper home, or deleted.
 - **`playwright-report/`**: same.
 - **`coverage/`**: same.
 - **`build/`**, **`.next/`**, **`.vite/`**: build output. Gitignore.
-- **`dist/`**: build output — gitignore. Note: in OverKill Hill P³, `dist/` serves
-  as the cross-site sync staging area and is intentional; see that repo's
-  AGENTS.md sections 2.2.1 and 3.2.
+- **`dist/`**: build output. Gitignore.
 - **`node_modules/`**: already gitignored by default; verify.
 
 #### 3.3 IDE and OS junk
