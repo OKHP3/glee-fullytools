@@ -761,9 +761,7 @@ by default and must be gitignored, moved to a proper home, or deleted.
 - **`playwright-report/`**: same.
 - **`coverage/`**: same.
 - **`build/`**, **`.next/`**, **`.vite/`**: build output. Gitignore.
-- **`dist/`**: build output — gitignore. Note: in OverKill Hill P³, `dist/` serves
-  as the cross-site sync staging area and is intentional; see that repo's
-  AGENTS.md sections 2.2.1 and 3.2.
+- **`dist/`**: build output. Gitignore.
 - **`node_modules/`**: already gitignored by default; verify.
 
 #### 3.3 IDE and OS junk
