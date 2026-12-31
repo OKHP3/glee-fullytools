@@ -74,7 +74,9 @@ dates and counts.
   supporting pages, the Toolbox hub, seven branch pages, 42 tool-ette pages,
   and the site's utility/fallback pages. HTML under `assets/`
   and `.agents/` is development or agent content and is excluded by site tools.
-- `assets/css/theme.css` is the shared stylesheet. `assets/js/app.js` provides
+- `assets/css/theme.css` is the shared stylesheet. Edit it in OverKill Hill only.
+  `scripts/sync-theme-css.py` brings it here, and a test fails when the copy was
+  changed locally. `assets/js/app.js` provides
   shared browser behavior, including navigation, search, theme handling, and
   reading progress. `mermaid-init.js` is loaded only for the two Mermaid pages.
 - Python scripts under `scripts/` maintain pages, indexes, feeds, icons, and QA
@@ -649,7 +651,7 @@ Script categories (last updated 2026-08-23; describes what each script does, by 
   `update-placeholder-dimensions.py`, `picture-upgrade.py`,
   `rename-img-kebab.py`, `cache-bust.py`, `move-orphans-to-library.py`
 - **Sync scripts** (read SVG/data sources and patch HTML; safe to re-run):
-  `sync-css-version.py`, `sync-image-alt.py`, `sync-portfolio-stats.py`,
+  `sync-css-version.py`, `sync-theme-css.py`, `sync-image-alt.py`, `sync-portfolio-stats.py`,
   `sync-sparkle-fallback.py`, `sync-social-card.py`
 - **Image pipeline** (WebP conversion; skips existing output files):
   `png-to-webp.py`, `convert-hero-webp.py`, `convert-gpt-icons-webp.py`
@@ -693,7 +695,7 @@ baseline -- update it here when the inventory changes materially.
 | `assets/templates/` | 10 templates + `INDEX.md` | Toolbox-specific types: `template--hub-branch.html`, `template--hub-toolbox.html`, `template--tool-detail.html` |
 | `docs/` | `adr/` subfolder with 8 ADRs + `README.md` + `template.md`, `roadmap.md`, and `threat-model.md`; `.gitkeep` | ADR-0008 adds recurring technology-version review on 2026-09-18; planning and security documents live here |
 | `docs/archive/` | `.gitkeep` only | Add archived sprint docs here |
-| `scripts/` | <!-- STAT:SCRIPTS-PY -->40<!-- /STAT:SCRIPTS-PY --> active Python scripts + <!-- STAT:SCRIPTS-OTHER -->2<!-- /STAT:SCRIPTS-OTHER --> non-Python runners (`responsive-qa.mjs`, `post-merge.sh`); 47 reference-only/retired Python scripts moved to `scripts/archive/` | Updated 2026-10-29; `public_paths.py` shares reverse discovery/link lookup; `theme_failure_contract.py` shares theme failure route and reason constants; `check-pages-validation-retention.py` checks release-evidence retention; `check-foundry-accessibility-report.py` validates the FoundRy evidence contract; `technology-versions.py` inventories versions and checks publisher releases; `sync-universe-map.py` generates the public map after indexing. See `scripts/README.md` for active/archive classification. |
+| `scripts/` | <!-- STAT:SCRIPTS-PY -->41<!-- /STAT:SCRIPTS-PY --> active Python scripts + <!-- STAT:SCRIPTS-OTHER -->2<!-- /STAT:SCRIPTS-OTHER --> non-Python runners (`responsive-qa.mjs`, `post-merge.sh`); 47 reference-only/retired Python scripts moved to `scripts/archive/` | Updated 2026-10-29; `public_paths.py` shares reverse discovery/link lookup; `theme_failure_contract.py` shares theme failure route and reason constants; `check-pages-validation-retention.py` checks release-evidence retention; `check-foundry-accessibility-report.py` validates the FoundRy evidence contract; `technology-versions.py` inventories versions and checks publisher releases; `sync-universe-map.py` generates the public map after indexing; `sync-theme-css.py` copies the shared stylesheet from OverKill Hill. See `scripts/README.md` for active/archive classification. |
 
 **Glee-fully-specific sub-folders under `assets/img/`:**
 - `assets/img/tool-ettes/` -- per-tool-ette hero images (one image per tool-ette
