@@ -1,6 +1,6 @@
 // Glee-fully Tools offline shell.
 // Keep this list intentional: same-origin public shell assets only.
-const CACHE_NAME = "glee-fully-shell-v9374848232675170894";
+const CACHE_NAME = "glee-fully-shell-v4372895863577470160";
 const PRECACHE_URLS = [
   "/",
   "/search/",
@@ -11,7 +11,7 @@ const PRECACHE_URLS = [
   "/assets/js/color-scheme-init.js?v=636652ac",
   "/assets/js/app.js?v=d056b90b",
   "/assets/js/glee-site-enhancements.js?v=ebfa263e",
-  "/assets/data/search-index.json?v=18439d2f",
+  "/assets/data/search-index.json?v=105eaf9a",
   "/assets/data/sparkle.json",
   "/site.webmanifest",
   "/assets/img/favicons/favicon.svg",
