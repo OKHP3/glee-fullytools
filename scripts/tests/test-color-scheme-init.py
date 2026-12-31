@@ -26,7 +26,7 @@ ASSET_PATH = "/assets/js/color-scheme-init.js"
 THEME_CASES = ("light", "dark", "disabled_storage")
 UTILITY_RECOVERY = {
     "/404.html": ("main .btn-primary", "Return home", "/"),
-    "/under-construction.html": ("main .btn-primary", "Browse live Tools", "/toolbox/"),
+    "/under-construction.html": ("main .btn-primary", "Browse the Toolbox", "/toolbox/"),
     "/offline.html": ("main .button-primary", "Return home", "/"),
 }
 UTILITY_ALTERNATE_RECOVERY = {

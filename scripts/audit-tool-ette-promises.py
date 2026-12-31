@@ -24,6 +24,8 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 TOOLBOX = ROOT / "toolbox"
 EXPECTED_COUNT = 42
+RETIRED_LABEL = "This GPT is retired"
+RETIRED_GPT_LINK = re.compile(r"https?://(?:chatgpt\.com|chat\.openai\.com)/g/", re.I)
 PLACEHOLDER_MARKERS = (
     "YOUR-GPT-ID-HERE",
     "YOUR-",
@@ -197,7 +199,7 @@ def main() -> int:
             errors.append(f"{path.relative_to(ROOT)}: missing meta description")
         if len(urls) > 1:
             errors.append(f"{path.relative_to(ROOT)}: multiple ChatGPT destinations")
-        if urls and "ChatGPT destination unavailable" in " ".join(parser.visible_text):
+        if urls and RETIRED_LABEL in " ".join(parser.visible_text):
             errors.append(f"{path.relative_to(ROOT)}: withdrawn entry has a primary launch destination")
 
         name = parser.h1.strip()
@@ -219,8 +221,8 @@ def main() -> int:
             visible = " ".join(parser.visible_text)
             if "Opens in ChatGPT" in visible:
                 errors.append(f"{path.relative_to(ROOT)}: unavailable page promises a ChatGPT launch")
-            if "ChatGPT destination unavailable" not in visible:
-                errors.append(f"{path.relative_to(ROOT)}: missing explicit unavailable destination label")
+            if RETIRED_LABEL not in visible:
+                errors.append(f"{path.relative_to(ROOT)}: missing explicit retired GPT label")
 
     # Branch/Toolbox launch actions have their own identities. Child-card links
     # cannot add themselves to this allowlist merely by using a button class.
@@ -236,6 +238,11 @@ def main() -> int:
     public_pages += [path for path in ROOT.glob("*/index.html") if path.parent.name not in {"toolbox", "assets"} and not path.parent.name.startswith(".")]
     for path in sorted(set(public_pages)):
         html = path.read_text(encoding="utf-8")
+        parser = PageParser()
+        parser.feed(html)
+        # OpenAI retired Custom GPTs on December 11, 2026, so no public page may link to one.
+        if any(RETIRED_GPT_LINK.match(link["href"]) for link in parser.links):
+            errors.append(f"{path.relative_to(ROOT)}: links to a retired Custom GPT")
         for error in destination_errors(html, allowed, identities) + scaffold_errors(html):
             errors.append(f"{path.relative_to(ROOT)}: {error}")
 

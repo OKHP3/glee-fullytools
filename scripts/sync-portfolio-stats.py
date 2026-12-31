@@ -5,7 +5,6 @@ Reads assets/data/search-index.json and live tool-ette HTML to compute:
   PAGES       — real indexable pages (excludes /assets/ templates, 404, under-construction)
   TOOL_ETTES  — /toolbox/NX-branch/NXx-tool/ URLs
   BRANCHES    — /toolbox/NX-branch/ URLs
-  GPTS         -  tool-ette pages with a non-placeholder ChatGPT destination
 
 Patches about/index.html in two ways:
   1. AUTOGEN block  <!-- AUTOGEN:PORTFOLIO-STATS --> … <!-- /AUTOGEN:PORTFOLIO-STATS -->
@@ -26,7 +25,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from public_inventory import is_counted_destination, is_discoverable, load_inventory, page_type
+from public_inventory import is_discoverable, page_type
 
 REPO = Path(__file__).parent.parent
 ABOUT    = REPO / "about" / "index.html"
@@ -46,33 +45,12 @@ def compute_stats() -> dict:
     tool_ettes = [p for p in real if page_type(p["url"]) == "tool-ette"]
     branches = [p for p in real if page_type(p["url"]) == "branch"]
 
-    destination_pattern = re.compile(
-        load_inventory()["catalog"]["destination_pattern"], re.IGNORECASE
-    )
-    gpt_count = 0
-    chatgpt_link_re = re.compile(
-        r'href=["\']https://(?:chatgpt\.com|chat\.openai\.com)/g/g-[a-z0-9]+',
-        re.IGNORECASE,
-    )
-    for page in tool_ettes:
-        path = REPO / page["url"].lstrip("/") / "index.html"
-        source = path.read_text(encoding="utf-8")
-        primary_cta = next(
-            (tag for tag in re.findall(r"<a\b[^>]*>", source, re.IGNORECASE)
-             if chatgpt_link_re.search(tag)),
-            "",
-        )
-        if (is_counted_destination(page["url"])
-                and destination_pattern.search(primary_cta)):
-            gpt_count += 1
-
     css_lines = sum(1 for _ in THEME_CSS.open(encoding="utf-8"))
 
     return {
         "pages":      len(real),
         "tool_ettes": len(tool_ettes),
         "branches":   len(branches),
-        "gpts":       gpt_count,
         "css_lines":  css_lines,
     }
 
@@ -81,15 +59,12 @@ def build_autogen_block(stats: dict) -> str:
     p = stats["pages"]
     t = stats["tool_ettes"]
     b = stats["branches"]
-    g = stats["gpts"]
     lines = [
         AUTOGEN_START,
         f"          <p>",
         f"            Glee&#8209;fully isn't just a collection of tools — it's a fully",
         f"            designed system. {p} indexable pages, {t} catalog Tool&#8209;ettes",
-        f"            across {b} branches, {g} Tool&#8209;ettes with non&#8209;placeholder",
-        f"            external destinations,",
-        f"            a shared design language, and a governance model",
+        f"            across {b} branches, a shared design language, and a governance model",
         f"            that keeps it all coherent as it grows. Here's the craft underneath",
         f"            the warmth.",
         f"          </p>",
@@ -125,7 +100,6 @@ def patch_stat_markers(html: str, stats: dict) -> str:
         "PAGES":      str(stats["pages"]),
         "TOOL-ETTES": str(stats["tool_ettes"]),
         "BRANCHES":   str(stats["branches"]),
-        "GPTS":       str(stats["gpts"]),
         "CSS-LINES":  css_lines_fmt,
     }
     for key, val in mapping.items():
@@ -148,7 +122,7 @@ def main() -> int:
 
     stats = compute_stats()
     print(f"  pages={stats['pages']}  tool-ettes={stats['tool_ettes']}  "
-          f"branches={stats['branches']}  gpts={stats['gpts']}  "
+          f"branches={stats['branches']}  "
           f"css-lines={stats['css_lines']}")
 
     # --- about/index.html (AUTOGEN block + STAT markers) ---

@@ -50,7 +50,7 @@ def render() -> str:
         f'  <id>{site_origin()}/</id>\n'
         f"  <updated>{updated}</updated>\n"
         '  <author><name>Glee-fully Personalizable Tools™</name></author>\n'
-        '  <subtitle>The retro-bright toolbox of Custom GPTs for life, work, and wonder.</subtitle>\n'
+        '  <subtitle>The retro-bright toolbox of personalizable ideas for life, work, and wonder.</subtitle>\n'
         + "\n".join(items)
         + "\n</feed>\n"
     )

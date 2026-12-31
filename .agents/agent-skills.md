@@ -100,7 +100,7 @@ Each skill uses the same schema: **Purpose · Checks · Off-limits**.
 
 ### skill.conversion-path-auditor
 **Purpose:** Ensure every visitor type has a clear next action.
-**Checks:** Every tool-ette has a "Keep exploring" tray (parent branch, siblings, Toolbox, Search); no page ends without ≥ 1 CTA; all GPT "Open Tool" links resolve to live ChatGPT URLs; Ko-fi link present in footer; contact and social links correct.
+**Checks:** Every tool-ette has a "Keep exploring" tray (parent branch, siblings, Toolbox, Search); no page ends without ≥ 1 CTA; no page links to a retired GPT; Ko-fi link present in footer; contact and social links correct.
 **Off-limits:** No more than 5 CTA links per page. Do not add Ko-fi inline widgets in the body — footer placement is intentional.
 
 ### skill.artifact-proof-checker

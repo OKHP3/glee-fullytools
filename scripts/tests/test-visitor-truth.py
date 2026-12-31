@@ -48,9 +48,9 @@ class VisitorTruthTests(unittest.TestCase):
         with contextlib.redirect_stdout(output):
             result = AUDIT["main"]()
         self.assertEqual(result, 0, output.getvalue())
-        self.assertIn("42 pages; 1 live, 24 beta, 17 unavailable", output.getvalue())
+        self.assertIn("42 pages; 0 live, 0 beta, 42 unavailable", output.getvalue())
 
-    def test_unavailable_branch_cards_keep_a_truthful_detail_route(self):
+    def test_retired_branch_cards_keep_a_truthful_detail_route(self):
         for path in (ROOT / "toolbox").glob("*/*/index.html"):
             html = path.read_text(encoding="utf-8")
             if AUDIT["launch_urls"](html):
@@ -58,7 +58,27 @@ class VisitorTruthTests(unittest.TestCase):
             branch = (path.parent.parent / "index.html").read_text(encoding="utf-8")
             route = "/" + path.parent.relative_to(ROOT).as_posix() + "/"
             cards = re.findall(r'<article class="card card--tool-ette">.*?</article>', branch, re.S)
-            self.assertTrue(any(route in card and "ChatGPT destination unavailable" in card for card in cards), route)
+            self.assertTrue(any(route in card and AUDIT["RETIRED_LABEL"] in card for card in cards), route)
+
+    def test_no_public_page_links_to_a_retired_gpt(self):
+        pages = [*ROOT.glob("*.html"), *ROOT.glob("*/index.html"), *(ROOT / "toolbox").rglob("index.html")]
+        for path in pages:
+            parser = AUDIT["PageParser"]()
+            parser.feed(path.read_text(encoding="utf-8"))
+            for link in parser.links:
+                self.assertNotRegex(link["href"], r"https?://(?:chatgpt\.com|chat\.openai\.com)\b", str(path))
+
+    def test_retired_catalog_never_reads_as_live_or_beta(self):
+        for path in (ROOT / "toolbox").rglob("index.html"):
+            html = path.read_text(encoding="utf-8")
+            descriptions = re.findall(r'(?:content|"description":)\s*=?\s*"([^"]*)"', html)
+            for text in descriptions:
+                self.assertNotRegex(text, r"(?i)\bbeta\b|launch state", str(path))
+            if len(path.relative_to(ROOT).parts) == 4:
+                self.assertRegex(html, r'name="description"\s+content="[^"]*(?:retired|unavailable)', str(path))
+        for name in ("feed.xml", "llms.txt", "assets/data/search-index.json"):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"(?i)beta (?:listing|catalog)|[1-9]\d* (?:live|beta),", name)
 
 
 if __name__ == "__main__":
