@@ -65,7 +65,7 @@ def is_public(name: str) -> bool:
         return path.suffix.lower() in IMAGE_EXTENSIONS
     if family == "vendor":
         return (path.parts[2] == "mermaid" and
-                (path.suffix in {".mjs", ".js"} or path.name in {"LICENSE", "VERSION"}))
+                (path.suffix in {".mjs", ".js"} or path.name in {"LICENSE", "THIRD_PARTY_NOTICES", "VERSION"}))
     if family == "downloads":
         return name in DOWNLOAD_FILES
     return False

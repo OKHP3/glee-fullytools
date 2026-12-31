@@ -32,6 +32,7 @@ JOURNEYS = (
     "computed hero contrast dark",
     "computed hero contrast auto-light",
     "computed hero contrast auto-dark",
+    "Ecosystem diagram labels follow a color change",
     "Neighborly Bazaar SVG decodes",
 )
 
@@ -241,7 +242,10 @@ def run_checks(browser, expect, args, results=None) -> list[dict]:
         input_box.fill("resume")
         links = dialog.locator(".okh-search-result")
         expect(links.nth(1)).to_be_visible()
+        # The first press moves from the field to the first result.
         input_box.press("ArrowDown")
+        expect(links.first).to_be_focused()
+        page.keyboard.press("ArrowDown")
         expect(links.nth(1)).to_have_attribute("data-active", "true")
         # Cover the delayed opening callback as well as immediate selection.
         page.wait_for_timeout(60)
@@ -351,6 +355,25 @@ def run_checks(browser, expect, args, results=None) -> list[dict]:
 
         check("computed hero contrast " + mode, measured_colors,
               color_scheme="dark" if mode.endswith("dark") else "light")
+
+    def diagram_labels(page, _):
+        visit(page, "/ecosystem/")
+        label = page.locator("pre.mermaid .html-label").first
+        expect(label).to_be_visible()
+        ratios = {}
+        for scheme in ("light", "dark", "light"):
+            page.emulate_media(color_scheme=scheme)
+            colors = page.wait_for_function("""scheme => {
+                if (matchMedia('(prefers-color-scheme: dark)').matches !== (scheme === 'dark')) return null;
+                const label = document.querySelector('pre.mermaid .html-label');
+                return {label: getComputedStyle(label).color,
+                        box: getComputedStyle(label.closest('g.node').querySelector('rect')).fill};
+            }""", arg=scheme).json_value()
+            ratios[scheme] = contrast(colors["label"], colors["box"])
+            assert ratios[scheme] >= 4.5, f"{scheme} label contrast {ratios[scheme]:.2f}:1 is below 4.5:1"
+        return ratios
+
+    check("Ecosystem diagram labels follow a color change", diagram_labels, color_scheme="light")
 
     def svg(page, _):
         visit(page, "/toolbox/05-organized-life/05f-neighborly-bazaar/")
