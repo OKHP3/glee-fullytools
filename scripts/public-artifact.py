@@ -149,6 +149,8 @@ def check_references(output: Path, names: set[str]) -> None:
         inactive.add("/assets/data/search-index.fr.json")
     if not re.search(r'''<body\b[^>]*\bclass=['"][^'"]*\baskjamie-main\b''', html_text, re.I):
         inactive.add("/assets/js/askjamie-analytics.js")
+        # app.js imports this only on AskJamie BrandGuard pages.
+        inactive.add("/assets/js/brandguard-fonts.js")
 
     def require(value: str, source: str):
         if not value or value.startswith("#"):
@@ -176,7 +178,8 @@ def check_references(output: Path, names: set[str]) -> None:
             text = path.read_text(encoding="utf-8")
             # Literal static/dynamic imports and the adapter/data paths loaded by JS.
             for value in re.findall(r'''(?:\bfrom\s*|\bimport\s*\(?)['"]((?:\.{1,2}/|/|https?://)[^'"]+)['"]''', text):
-                require(value, name)
+                if name != "assets/js/app.js" or value not in inactive:
+                    require(value, name)
             for value in re.findall(r'''['"](/assets/[^'"\s]+)['"]''', text):
                 if name != "assets/js/app.js" or value not in inactive:
                     require(value, name)

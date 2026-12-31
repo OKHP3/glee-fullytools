@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Fixed the publish run, which stopped on a font script that only AskJamie pages
+  load. Pull requests now stage the public files too, so this shows up before a merge.
 - Added the OverKill Hill P³ Discord invite to the Connect list in every footer,
   after YouTube. Glee-fully has its own section in that server.
 - Diagrams on the Ecosystem and Universe pages run on Mermaid 13.0.0 and use the
