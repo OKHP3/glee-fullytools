@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Brought `theme.css` and `mermaid-init.js` level with OverKill Hill again. Line breaks
+  typed as `<br/>` in a diagram now stay, and a tall diagram opens at its first box on phones.
 - Fixed the publish run, which stopped on a font script that only AskJamie pages
   load. Pull requests now stage the public files too, so this shows up before a merge.
 - Added the OverKill Hill P³ Discord invite to the Connect list in every footer,
