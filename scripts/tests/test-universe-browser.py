@@ -38,6 +38,7 @@ def main():
                     group.locator('summary').click()
                     group.locator('pre[data-rendered="true"] svg').wait_for()
                     assert group.locator('svg a[tabindex="0"]').count() == group.locator('li a').count()
+                    assert group.locator('svg a').count() == group.locator('li a').count(), 'one link per node'
                 actual = {urlsplit(link.get_attribute('href')).path for link in page.locator('.universe-map li a').all()}
                 assert urls == actual
                 assert not page.evaluate('document.documentElement.scrollWidth > innerWidth')

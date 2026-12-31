@@ -15,7 +15,7 @@ async function renderVisible() {
   const visible = elements.filter(element => (!element.closest('details') || element.closest('details').open) && !element.dataset.rendered);
   if (!visible.length) return;
   try {
-    runtime ||= (await import('/assets/vendor/mermaid/mermaid.esm.min.mjs?v=12.4.1')).default;
+    runtime ||= (await import('/assets/vendor/mermaid/mermaid.esm.min.mjs')).default;
     const styles = getComputedStyle(document.documentElement);
     const token = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
     runtime.initialize({
@@ -38,13 +38,15 @@ async function renderVisible() {
       element.removeAttribute('aria-label');
       view.setAttribute('role', 'group');
       view.setAttribute('aria-label', element.closest('details')?.querySelector('summary').textContent || 'The three sibling sites');
-      // Mermaid click directives remain disabled. Only same-site links already
-      // present in the accessible outline become keyboard-focusable SVG links.
+      // Mermaid 13 draws its own links from the click directives. Remove them, so
+      // only same-site links already present in the accessible outline become
+      // keyboard-focusable SVG links, once each.
+      view.querySelectorAll('a').forEach(link => link.replaceWith(...link.childNodes));
       for (const link of element.closest('details')?.querySelectorAll('li a[href]') || []) {
         const target = new URL(link.getAttribute('href'), origin);
         if (target.origin !== origin || target.username || target.password || target.search) continue;
         const id = await nodeId(target.href);
-        const node = [...view.querySelectorAll('g.node')].find(item => item.id.includes('flowchart-' + id + '-'));
+        const node = [...view.querySelectorAll('g.node')].find(item => item.dataset.id === id);
         if (!node) continue;
         const anchor = document.createElementNS('http://www.w3.org/2000/svg', 'a');
         anchor.setAttribute('href', target.pathname + target.hash);
