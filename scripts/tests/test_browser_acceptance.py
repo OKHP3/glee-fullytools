@@ -241,7 +241,10 @@ def run_checks(browser, expect, args, results=None) -> list[dict]:
         input_box.fill("resume")
         links = dialog.locator(".okh-search-result")
         expect(links.nth(1)).to_be_visible()
+        # The first press moves from the field to the first result.
         input_box.press("ArrowDown")
+        expect(links.first).to_be_focused()
+        page.keyboard.press("ArrowDown")
         expect(links.nth(1)).to_have_attribute("data-active", "true")
         # Cover the delayed opening callback as well as immediate selection.
         page.wait_for_timeout(60)
