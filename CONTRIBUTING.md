@@ -3,7 +3,7 @@
 Thanks for your interest in **Glee-fully Tools**.
 
 This repository contains public website source, brand artifacts, and supporting
-materials for the Glee-fully Tools suite of personal-utility Custom GPTs.
+materials for the Glee-fully Tools suite of personal-utility tools, first built as Custom GPTs.
 
 ## Helpful contributions
 - Flagging broken links or missing images

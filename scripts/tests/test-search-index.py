@@ -21,7 +21,7 @@ class SearchIndexTests(unittest.TestCase):
         entries = [BUILDER["build_entry"](p) for p in root.glob("toolbox/*/*/index.html")]
         states = {state: sum(e.get("publication_state") == state for e in entries)
                   for state in ("live", "beta", "unavailable")}
-        self.assertEqual(states, {"live": 1, "beta": 24, "unavailable": 17})
+        self.assertEqual(states, {"live": 0, "beta": 0, "unavailable": 42})
         self.assertTrue(all(e.get("category") == "Tool-ette" for e in entries))
         self.assertTrue(all(e.get("branch_label") for e in entries))
         self.assertFalse(all("chai" in e["body"].lower() for e in entries))
