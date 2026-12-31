@@ -871,7 +871,7 @@ Glee-fully motif declared values:
 - Forge espresso/teal dark palette (that is OverKill Hill P3)
 - Alfa Slab One headings (that is OverKill Hill P3)
 - Industrial / forge aesthetic, blueprint grids, slab serifs
-- Builders FirstSource (BFS) references, color systems, or examples of any kind
+- Employer or client references, color systems, or examples of any kind
 
 ---
 
