@@ -8,7 +8,7 @@ The **Glee-fully Toolbox** (`/toolbox/`) is the trunk. It introduces the structu
 
 ## Transition
 
-The ideas are staying. The platform is changing. Concepts, workflows, and solutions from the original Custom GPTs are being reworked into Agent Skills and, after testing, plugin packages. Original GPT links are legacy destinations. They don't establish that a replacement exists. Related capabilities may be combined, and private drafts and client material stay private.
+The ideas are staying. The platform is changing. Concepts, workflows, and solutions from the original Custom GPTs are being reworked into Agent Skills and, after testing, plugin packages. The original GPTs are retired, and the site no longer links to them. Related capabilities may be combined, and private drafts and client material stay private.
 
 ## Branch #01: Discovered Careers
 

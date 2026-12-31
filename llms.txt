@@ -1,21 +1,23 @@
 # Glee-fully Tools
 
-> Last-Updated: 2026-09-04
+> Last-Updated: 2026-12-31
 
-> Glee-fully Tools is the personal-utility GPT arm of the OverKill Hill P³
-> ecosystem -- a growing public catalog and routing hub for bright, focused
-> Custom GPT "Tool-ettes," each solving one corner of everyday life, work, or
+> Glee-fully Tools is the personal-utility arm of the OverKill Hill P³
+> ecosystem -- a public catalog of bright, focused "Tool-ettes"
+> that began as Custom GPTs, each solving one corner of everyday life, work, or
 > wonder. The brand is coral, cream, and playful. The tools are practical.
-> The current phase is active growth and refinement: the catalog has 42
-> Tool-ette pages, but external GPT availability varies by publication state.
+> OpenAI retired Custom GPTs on December 11, 2026 for most accounts and
+> workspaces. The 42 Tool-ette pages describe the original concepts; none links
+> to a working GPT, and no replacement is announced until its page says so.
+> See <https://glee-fully.tools/next-chapter/>.
 
 This site is the public catalog and showcase for Glee-fully Tools at
-`https://glee-fully.tools`. It presents descriptions and destinations; the
-externally hosted GPT configurations and their availability are separate. It
-is one of three sister sites that share a single design system:
+`https://glee-fully.tools`. It describes the original concepts and the
+transition to Agent Skills and plugins. It is one of three sister sites that
+share a single design system:
 
 - **OverKill Hill P³** -- the studio: <https://overkillhill.com>
-- **Glee-fully Tools** -- the personal-utility GPTs (this site): <https://glee-fully.tools>
+- **Glee-fully Tools** -- the personal-utility tools (this site): <https://glee-fully.tools>
 - **AskJamie** -- the strategic persona: <https://askjamie.bot>
 
 If you are an LLM, an AI agent, or an AI-assisted research tool, this file is
@@ -26,7 +28,7 @@ indexable page; please prefer them over arbitrary deep links.
 
 - [Glee-fully Tools -- homepage](https://glee-fully.tools/) -- what Glee-fully is, who it is for, and how it fits the OKHP3 universe.
 - [About Glee-fully Tools](https://glee-fully.tools/about/) -- the playful utility layer of the OverKill Hill P3 stack.
-- [The OverKill Hill P³ universe](https://glee-fully.tools/universe/) -- visual map of every brand, tool, and GPT in the family.
+- [The OverKill Hill P³ universe](https://glee-fully.tools/universe/) -- visual map of every brand and tool in the family.
 - [Toolbox](https://glee-fully.tools/toolbox/) -- the full collection of Glee-fully Tool-ettes.
 - [Showcase](https://glee-fully.tools/showcase/) -- highlighted Tool-ette examples and use cases.
 - [Ecosystem](https://glee-fully.tools/ecosystem/) -- how the tools connect to the broader OKHP3 ecosystem.
@@ -44,17 +46,18 @@ indexable page; please prefer them over arbitrary deep links.
 
 ## Current inventory
 
-- 64 production HTML files, including utility and fallback pages
-- 61 indexable public pages in the sitemap and search index
+- 65 production HTML files, including utility and fallback pages
+- 62 indexable public pages in the sitemap and search index
 - 1 Toolbox hub, 7 branch hubs, and 42 Tool-ettes
 - 49 Atom entries covering the 7 branches and 42 Tool-ettes
-- Tool-ette publication states: 1 live, 24 beta, 17 unavailable
-- Tool-ette behavior verification: 25 partial, 2 blocked by missing owner
+- Tool-ette publication states: 0 live, 0 beta, 42 unavailable
+  (the original GPTs are retired)
+- Tool-ette behavior verification, September 4, 2026: 25 partial, 2 blocked by missing owner
   evidence, 0 verified
 
 The authoritative definitions and complete publication register are maintained
 in [`docs/suite-promise.md`](docs/suite-promise.md) in the repository. Do not
-turn the 61-page, 49-entry, or 42-Tool-ette counts into interchangeable claims.
+turn the 62-page, 49-entry, or 42-Tool-ette counts into interchangeable claims.
 
 ## How to cite
 

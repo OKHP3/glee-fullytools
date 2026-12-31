@@ -769,15 +769,14 @@ def _check_template_metadata() -> list:
 
 def _check_stat_markers_drift(tolerance: int = 2) -> list:
     """Return a list of drift descriptions for STAT:PAGES, STAT:TOOL-ETTES,
-    STAT:BRANCHES, and STAT:GPTS in showcase/index.html and about/index.html
-    vs live counts derived from assets/data/search-index.json and the toolbox
-    HTML files.
+    and STAT:BRANCHES in showcase/index.html and about/index.html
+    vs live counts derived from assets/data/search-index.json.
 
     Both files are patched by scripts/sync-portfolio-stats.py; both are checked
     here so drift is caught regardless of which page was manually edited.
-    showcase/index.html is expected to carry all four markers — a missing marker
+    showcase/index.html is expected to carry all three markers — a missing marker
     there is reported as an error.  about/index.html may only contain a subset
-    of markers (PAGES and GPTS today); absent markers are skipped silently and
+    of markers (PAGES today); absent markers are skipped silently and
     only present-but-drifted markers are reported.
 
     Uses the same counting logic as scripts/sync-portfolio-stats.py so the
@@ -804,25 +803,16 @@ def _check_stat_markers_drift(tolerance: int = 2) -> list:
     tool_ettes = [p for p in real if tool_ette_pat.match(p["url"])]
     branches   = [p for p in real if branch_pat.match(p["url"])]
 
-    import runpy
-    launch_urls = runpy.run_path(str(Path(__file__).with_name("audit-tool-ette-promises.py")))["launch_urls"]
-    gpt_count = 0
-    for f in sorted(ROOT.glob("toolbox/*/*/index.html")):
-        html_text = f.read_text(encoding="utf-8", errors="replace")
-        if launch_urls(html_text):
-            gpt_count += 1
-
     live = {
         "PAGES":      len(real),
         "TOOL-ETTES": len(tool_ettes),
         "BRANCHES":   len(branches),
-        "GPTS":       gpt_count,
     }
 
     mismatches: list = []
 
     # Pages to check: (path, report_if_marker_absent)
-    # showcase must carry all four markers; about may omit some by design.
+    # showcase must carry all three markers; about may omit some by design.
     pages_to_check = [
         (ROOT / "showcase" / "index.html", True),
         (ROOT / "about"    / "index.html", False),

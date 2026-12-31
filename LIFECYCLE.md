@@ -21,25 +21,26 @@
 
 The Glee-fully Tools site is publicly deployed at `https://glee-fully.tools` and
 actively maintained. The current phase is **active growth and refinement**.
-new Tool-ettes are added as the GPT suite expands, and the toolbox structure is
-stable. The public site is a catalog and routing hub; it does not imply that
-every externally hosted GPT is finished.
+The original Custom GPTs are retired, their concepts are being replatformed as
+Agent Skills and plugins, and the toolbox structure is stable. The public site is
+a catalog and routing hub; it does not imply that a replacement is ready.
 
 The complete promise, inventory vocabulary, publication states, and completion
 criteria are maintained in [`docs/suite-promise.md`](docs/suite-promise.md).
 
 ### Evidence
 
-- 64 production HTML files, including fallback pages
-- 61 indexable public pages (the sitemap and search index)
+- 65 production HTML files, including fallback pages
+- 62 indexable public pages (the sitemap and search index)
 - 1 Toolbox hub, 7 branch hubs, and 42 Tool-ettes
-- Tool-ette states: 1 live, 24 beta, 17 unavailable
-- Tool-ette behavior verification: 25 partial, 2 blocked by missing owner
+- Tool-ette states: 0 live, 0 beta, 42 unavailable
+  (the original GPTs are retired)
+- Tool-ette behavior verification, September 4, 2026: 25 partial, 2 blocked by missing owner
   evidence, 0 verified (see `docs/audit/tool-ette-verification-2026-09-04.md`)
 - 49 Atom entries (7 branches + 42 Tool-ettes; not a full-site page count)
 - GitHub Actions CI validates HTML, links, and sitemap on every push
 - `scripts/validate-site.py` and `scripts/check-links.py` pass with 0 issues
-- `assets/data/search-index.json` indexes all 61 indexable pages
+- `assets/data/search-index.json` indexes all 62 indexable pages
 
 ---
 
