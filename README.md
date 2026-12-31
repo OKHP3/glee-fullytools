@@ -26,8 +26,8 @@ Every element is crafted to be modular, charming, and useful — a mix of retro 
 
 ### 🌱 Current phase
 
-Glee-fully Tools is in an **active platform transition**. OpenAI has scheduled
-Custom GPT retirement for December 11, 2026. The owner is preserving and
+Glee-fully Tools is in an **active platform transition**. OpenAI retired
+Custom GPTs on December 11, 2026 for most accounts and workspaces. The owner is preserving and
 replatforming the original concepts into reusable Agent Skills and plugins.
 See the [public transition page](https://glee-fully.tools/next-chapter/).
 

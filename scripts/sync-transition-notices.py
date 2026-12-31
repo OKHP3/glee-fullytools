@@ -48,7 +48,7 @@ def synchronize(source: str, url: str) -> str:
         notice = f'''<aside class="glee-transition-notice container" aria-labelledby="transition-notice-title">
   <p class="eyebrow">Platform transition underway</p>
   <p id="transition-notice-title" class="glee-transition-title">The ideas are staying. The platform is changing.</p>
-  <p>{context}OpenAI has scheduled Custom GPT retirement for December 11, 2026. I am actively working to preserve and replatform these concepts as reusable Agent Skills and plugins.</p>
+  <p>{context}OpenAI retired Custom GPTs on December 11, 2026 for most accounts and workspaces. I am actively working to preserve and replatform these concepts as reusable Agent Skills and plugins.</p>
   <p class="glee-transition-detail">A catalog listing or an existing GPT link does not mean a replacement is ready. Each replacement will be reviewed and tested before its new destination is shared.</p>
   <a class="glee-transition-link" href="/next-chapter/">Read about the next chapter</a>
 </aside>'''
