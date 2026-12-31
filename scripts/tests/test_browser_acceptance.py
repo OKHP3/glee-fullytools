@@ -211,7 +211,7 @@ def run_checks(browser, expect, args, results=None) -> list[dict]:
         assert len({entry["url"] for entry in entries}) == len(entries)
         assert all(entry.get("category") for entry in entries), "Missing useful categories"
         states = Counter(entry.get("publication_state") for entry in entries if entry.get("publication_state"))
-        assert states == {"live": 1, "beta": 24, "unavailable": 17}, dict(states)
+        assert states == {"unavailable": 42}, dict(states)
         scheduling = next(entry for entry in entries if "/05d-scheduling-wizard/" in entry["url"])
         assert scheduling["publication_state"] == "unavailable"
         assert "personality-rich tagline" not in scheduling.get("body", "").replace("‑", "-")

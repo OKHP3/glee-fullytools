@@ -54,8 +54,8 @@ dates and counts.
 ### Understanding
 
 - **Confirmed purpose:** This is the public hub for a suite of personalizable
-  Custom GPT tools. Visitors browse a seven-branch Toolbox, read tool-ette
-  descriptions, and follow links to the corresponding GPT experiences.
+  Custom GPT tools. Visitors browse a seven-branch Toolbox, read tool-ette descriptions, and learn what is replacing the retired GPTs. No page
+  links to a GPT.
 - **Confirmed user value:** The homepage, README, and Showcase position the suite
   as a warm, approachable way to use domain-specific AI for everyday life, work,
   planning, and personal organization.
@@ -98,8 +98,8 @@ validation counts below remain historical.
 The September 29, 2026 transition notice adds `/next-chapter/`, bringing the
 current inventory to 65 public HTML files and 62 indexed pages. Run
 `scripts/sync-transition-notices.py --check` after catalog changes. Its generated
-blocks preserve launch links and publication states. Original GPT publication
-labels do not establish replacement readiness.
+blocks preserve publication states. On December 31, 2026 the remaining GPT
+launch links were removed and all 42 Tool-ettes became Unavailable.
 
 ### Verified validation baseline
 

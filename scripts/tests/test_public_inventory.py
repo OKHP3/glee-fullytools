@@ -176,8 +176,8 @@ def inverse(url, root):
             if page_type(url) == "tool-ette" and is_counted_destination(url):
                 if destination_pattern.search(path.read_text(encoding="utf-8")):
                     counted_destinations.add(url)
-        self.assertTrue(counted_destinations)
-        self.assertLessEqual(counted_destinations, tool_ette_urls)
+        # OpenAI retired the original GPTs, so no Tool-ette carries a launch link.
+        self.assertEqual(counted_destinations, set())
 
     def test_derive_url_covers_public_html_shapes(self):
         with tempfile.TemporaryDirectory() as directory:
