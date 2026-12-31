@@ -66,6 +66,7 @@ SKIP_DIRS = {"node_modules", ".local", ".git", "attached_assets", "assets", ".py
 SITE = site_origin()
 MERMAID_VENDOR_ROOT = ROOT / "assets/vendor/mermaid"
 MERMAID_VENDOR_ENTRY = MERMAID_VENDOR_ROOT / "mermaid.esm.min.mjs"
+MERMAID_VENDOR_BUNDLE = MERMAID_VENDOR_ROOT / "mermaid-max.esm.min.mjs"
 MERMAID_VERSION_FILE = MERMAID_VENDOR_ROOT / "VERSION"
 
 # Pages that intentionally point canonical to the homepage / are noindex.
@@ -612,6 +613,8 @@ def _check_mermaid_version_pin() -> list:
     vendor_root = ROOT / "assets/vendor/mermaid"
     version_file = vendor_root / "VERSION"
     vendor_entry = vendor_root / "mermaid.esm.min.mjs"
+    # The entry is a small site file. The publisher bundle holds the version.
+    vendor_bundle = vendor_root / "mermaid-max.esm.min.mjs"
     rel_version_file = version_file.relative_to(ROOT).as_posix()
 
     if not version_file.is_file():
@@ -625,12 +628,14 @@ def _check_mermaid_version_pin() -> list:
 
     if not vendor_entry.is_file():
         return [f"{vendor_entry.relative_to(ROOT).as_posix()} is missing (vendored Mermaid entry module)"]
+    if not vendor_bundle.is_file():
+        return [f"{vendor_bundle.relative_to(ROOT).as_posix()} is missing (vendored Mermaid publisher bundle)"]
 
-    bundle_text = vendor_entry.read_text(encoding="utf-8", errors="replace")
+    bundle_text = vendor_bundle.read_text(encoding="utf-8", errors="replace")
     if pinned not in bundle_text:
         issues.append(
             f"{rel_version_file} pin ({pinned}) was not found inside "
-            f"{vendor_entry.relative_to(ROOT).as_posix()}; the pin file "
+            f"{vendor_bundle.relative_to(ROOT).as_posix()}; the pin file "
             "and the vendored runtime have drifted out of sync"
         )
     return issues

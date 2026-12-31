@@ -1,17 +1,101 @@
-// ════════════════════════════════════════════════════════════════════════════
-//  app.js — Shared client-side script (OverKill Hill P³)
-//
-//  Sections (in load order):
-//   1. GLOBAL   · Reading-progress bar (article pages)
-//   2. GLOBAL   · DOMContentLoaded: nav, year stamps, theme controls,
-//                 scroll reveal, smooth anchors
-//   3. GLOBAL   · Under-construction overlay gate (when present)
-//   4. GLOBAL   · Sticky TOC scroll-follow + scrollspy (article pages, ≥1024px)
-//   5. GLOBAL   · Search — overlay + dedicated /search/ page
-//                 (search.js consolidated here 2026-05-03)
-// ════════════════════════════════════════════════════════════════════════════
+// A sibling may omit the local catalog. Check its theme before importing.
+(function () {
+  function loadBrandGuardFonts() {
+    const body = document.body;
+    if (body?.matches('.askjamie-main:is(.askjamie-brandguard-page, .brandguard-bfs-page, .brandguard-lvmh-page, :has(.brandguard-demo-notice))') &&
+        getComputedStyle(body).getPropertyValue('--brandguard-font-policy').trim() === '1') {
+      import('/assets/js/brandguard-fonts.js').catch(() => {});
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadBrandGuardFonts, { once: true });
+  else loadBrandGuardFonts();
+})();
 
-// ── 1. Reading progress bar ─────────────────────────────────────────────────
+let okhSearchReturn;
+let okhSearchRevision = 0;
+
+function okhFocusCandidate(target) {
+  return target?.isConnected && target !== document.body && target !== document.documentElement &&
+    typeof target.focus === "function" && !target.matches(":disabled") &&
+    !target.closest("[hidden], [inert], [aria-hidden='true']");
+}
+
+function okhCanFocus(target) {
+  if (!okhFocusCandidate(target)) return false;
+  const style = getComputedStyle(target);
+  return style.display !== "none" && style.visibility !== "hidden" && target.getClientRects().length > 0;
+}
+
+// French interaction drafts and source provenance: i18n/pilot/fr/interactions/.
+// The versioned announcement is dismissed for this tab's session only.
+(function () {
+  function initTransition() {
+    const dialog = document.getElementById("capability-transition-dialog");
+    if (!dialog || typeof dialog.showModal !== "function") return;
+    const key = "okh-capability-transition-2026-09-29";
+    const previousFocus = document.activeElement;
+    const remember = () => {
+      try { sessionStorage.setItem(key, "dismissed"); } catch (_) { /* Storage is optional. */ }
+      const target = !dialog.contains(previousFocus) && okhCanFocus(previousFocus)
+        ? previousFocus : document.querySelector(".okh-skip-link");
+      if (target) target.focus();
+    };
+    dialog.addEventListener("close", remember);
+    dialog.addEventListener("keydown", event => {
+      if (event.key !== "Tab") return;
+      const controls = [...dialog.querySelectorAll("a[href], button:not([disabled])")];
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    dialog.querySelector("[data-close-transition]").addEventListener("click", () => dialog.close());
+    try { if (sessionStorage.getItem(key) === "dismissed") return; } catch (_) { /* Show without storage. */ }
+    dialog.showModal();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTransition);
+  else initTransition();
+})();
+
+// Display text only. Locale routes, search keys, and keyboard behavior stay canonical.
+function okhLocaleText(english, french) {
+  return /^fr(?:-|$)/i.test(document.documentElement.lang || "") ? french : english;
+}
+
+// Shared sections after the BrandGuard and announcement checks
+// 1. Article reading progress
+// 2. Navigation, year stamps, themes, scroll reveal and anchors
+// 3. Under-construction overlay
+// 4. Sticky article contents and scroll tracking (≥1024px)
+// 5. Search overlay and /search/ page
+
+// BEGIN GENERATED BRAND THEME CONFIG. Do not edit this block.
+const BRAND_THEME_CONFIG = Object.freeze({
+  "glee": {
+    "name": "Glee",
+    "bodyClass": "glee-main",
+    "storageKey": "glee-color-scheme",
+    "light": "#d35b2d",
+    "dark": "#1e1b19",
+    "colorScheme": "dark light"
+  },
+  "askjamie": {
+    "name": "AskJamie",
+    "bodyClass": "askjamie-main",
+    "storageKey": "askjamie-color-scheme",
+    "light": "#f5efe1",
+    "dark": "#2c5e6f",
+    "colorScheme": "dark light"
+  }
+});
+// END GENERATED BRAND THEME CONFIG.
+
+// 1. Reading progress bar
 (function () {
   const bar = document.getElementById("reading-progress");
   if (!bar) return;
@@ -31,30 +115,145 @@
   );
 })();
 
-// ── 1b. Mermaid text alternatives ───────────────────────────────────────────
+// 1a. Keyboard access to areas that scroll sideways
+// Some browsers skip these in the tab order unless they are focusable. The stop
+// exists only while there is something to scroll. Universe maps are left out:
+// their links already take focus and scroll the map.
+(function () {
+  if (!("ResizeObserver" in window)) return;
+  const areas = document.querySelectorAll(
+    'main pre:not(.universe-diagram), main .diagram-embed-wrap, main div[style*="overflow-x"]'
+  );
+  const names = new Map();
+  const nameFor = (target) => {
+    const heading = target.closest("section, details, .diagram-card, .content-block")
+      ?.querySelector("h2, h3, h4, summary")?.textContent.replace(/[▾▸▼►]/g, "").replace(/\s+/g, " ").trim();
+    const kind = target.matches("pre") ? okhLocaleText("code sample", "exemple de code")
+      : target.querySelector("table") ? okhLocaleText("table", "tableau") : okhLocaleText("diagram", "diagramme");
+    const name = heading ? `${heading}: ${kind}` : kind;
+    const count = (names.get(name) || 0) + 1;
+    names.set(name, count);
+    return `${name}${count > 1 ? ` ${count}` : ""}, ${okhLocaleText("scrollable", "défilement horizontal")}`;
+  };
+  const labels = new WeakMap();
+  const observer = new ResizeObserver((entries) => entries.forEach(({ target }) => {
+    const scrolls = target.scrollWidth > target.clientWidth + 1;
+    const added = target.dataset.scrollStop === "true";
+    if (scrolls && !added && !target.hasAttribute("tabindex") && !target.hasAttribute("role")) {
+      if (!labels.has(target)) labels.set(target, nameFor(target));
+      target.dataset.scrollStop = "true";
+      target.tabIndex = 0;
+      target.setAttribute("role", "group");
+      target.setAttribute("aria-label", labels.get(target));
+    } else if (!scrolls && added && document.activeElement !== target) {
+      ["data-scroll-stop", "tabindex", "role", "aria-label"].forEach((name) => target.removeAttribute(name));
+    }
+  }));
+  areas.forEach((area) => observer.observe(area));
+})();
+
+// 1b. Mermaid text alternatives
 // This runs before deferred Mermaid modules on pages that use inline Mermaid
 // setup, and also covers pages using the shared mermaid-init module.
 (function () {
   const diagrams = document.querySelectorAll(".mermaid");
   diagrams.forEach((node, index) => {
     if (node.getAttribute("aria-label") || node.getAttribute("aria-describedby")) return;
-    const source = node.textContent.replace(/\s+/g, " ").trim();
-    const labels = [...source.matchAll(/["']([^"']{2,120})["']/g)]
-      .map((match) => match[1].replace(/\\n/g, " "))
+    // Configuration, comments and styling directives are not diagram content.
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll("br").forEach((br) => br.replaceWith(" "));
+    const isClassDiagram = /^\s*classDiagram/m.test(copy.textContent);
+    const source = copy.textContent
+      .replace(/^\s*---[ \t]*\n[\s\S]*?\n[ \t]*---[ \t]*\n/, "")
+      .replace(/%%\{[\s\S]*?\}%%/g, "")
+      .replace(/^\s*(?:%%|(?:classDef|style|linkStyle|click)\s).*$/gm, "")
+      .replace(isClassDiagram ? /$^/ : /^\s*class\s.*$/gm, "")
+      .replace(/<\/?[a-z][^>]*>/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    // Quoted labels first, then plain ones such as A[Label] and -->|label|.
+    const labels = [...source.matchAll(/"([^"]*)"|[[({|]([^"[\](){}|]{2,160})[\])}|]/g)]
+      .map((match) => (match[1] || match[2]).replace(/\\n/g, " ").replace(/\s+/g, " ").trim())
+      .filter((label) => /[\p{L}\p{N}]/u.test(label))
       .filter((label, position, all) => all.indexOf(label) === position)
       .slice(0, 24);
+    const heading = node.closest(".diagram-block, .diagram-card, figure")
+      ?.querySelector("h2, h3, h4, figcaption")?.textContent.trim();
+    const name = [`Diagram ${index + 1}`, heading].filter(Boolean).join(", ");
     node.setAttribute(
       "aria-label",
       node.dataset.diagramLabel
-        || `Diagram ${index + 1}: ${
-          labels.join("; ") || "Diagram source is available in the page markup."
-        }`,
+        || (labels.length ? `${name}: ${labels.join("; ")}` : name),
     );
     node.setAttribute("role", "img");
   });
 })();
 
-// ── 2. Page interactions: nav, year, theme toggle, scroll reveal ───────────
+// Wide touch layouts need an explicit first tap because browsers can synthesize
+// hover and focus before the click. Keep the original link for direct navigation.
+function setupProjectsDropdown(nav, mobileLayout) {
+  const menu = nav?.querySelector('.has-submenu > a[href$="/projects/"] + .submenu');
+  if (!menu) return;
+
+  const link = menu.previousElementSibling;
+  const group = menu.parentElement;
+  const overview = document.createElement("li");
+  const destination = document.createElement("a");
+  const labels = { de: "Alle Projekte", es: "Todos los proyectos", fr: "Tous les projets" };
+  destination.textContent = labels[document.documentElement.lang.split("-")[0]] || "All Projects";
+  destination.href = link.getAttribute("href");
+  overview.append(destination);
+
+  let touchedLink = false;
+  function dismiss() {
+    if (link.getAttribute("aria-expanded") !== "true") return;
+    link.setAttribute("aria-expanded", "false");
+    overview.remove();
+  }
+
+  function restoreNativeMenu() {
+    link.removeAttribute("aria-expanded");
+    overview.remove();
+  }
+
+  document.addEventListener("pointerdown", (event) => {
+    // WebKit can report a mouse click after a touch pointerdown.
+    touchedLink = event.pointerType === "touch" && link.contains(event.target);
+    if (!group.contains(event.target)) dismiss();
+  }, true);
+
+  link.addEventListener("click", (event) => {
+    const touch = event.pointerType === "touch" || (touchedLink && event.detail > 0);
+    touchedLink = false;
+    if (!touch || mobileLayout.matches || event.defaultPrevented ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        link.getAttribute("aria-expanded") === "true") return;
+    event.preventDefault();
+    if (![...menu.querySelectorAll("a")].some(item => item.href === link.href)) {
+      menu.prepend(overview);
+    }
+    link.setAttribute("aria-expanded", "true");
+    menu.scrollTop = 0;
+  });
+
+  document.addEventListener("focusin", (event) => {
+    if (!group.contains(event.target)) dismiss();
+    else if (event.target === link && link.getAttribute("aria-expanded") === "false") restoreNativeMenu();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || link.getAttribute("aria-expanded") !== "true") return;
+    link.focus({ preventScroll: true });
+    dismiss();
+  });
+  group.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse" && link.getAttribute("aria-expanded") === "false") {
+      restoreNativeMenu();
+    }
+  });
+  return restoreNativeMenu;
+}
+
+// 2. Page interactions: nav, year, theme toggle, scroll reveal
 document.addEventListener("DOMContentLoaded", () => {
   const header = document.querySelector(".site-header");
   const navToggle = document.querySelector(".nav-toggle");
@@ -62,6 +261,10 @@ document.addEventListener("DOMContentLoaded", () => {
     "#current-year, #current-year-about, #current-year-manifesto, #current-year-projects, #current-year-glee, #current-year-askjamie"
   );
   const body = document.body;
+  const isAskJamie = body.classList.contains("askjamie-main");
+  const forgeAnnouncement = header?.querySelector(".site-specials--okh") &&
+    !body.matches(".askjamie-main, .glee-main");
+  let dismissMenu;
 
   document.addEventListener("click", (event) => {
     const trigger = event.target instanceof Element ? event.target.closest("[data-gtag-event]") : null;
@@ -78,6 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (navToggle && header) {
     const mobileNavQuery = window.matchMedia("(max-width: 768px)");
     const primaryNav = document.getElementById(navToggle.getAttribute("aria-controls"));
+    const resetProjectsMenu = setupProjectsDropdown(primaryNav, mobileNavQuery);
     let navWasOpen = false;
 
     function setNavAccessibility(open) {
@@ -95,10 +299,17 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!open && returnFocus) navToggle.focus();
       if (open && primaryNav) {
         const firstLink = primaryNav.querySelector("a[href]");
-        if (firstLink) setTimeout(() => firstLink.focus(), 0);
+        if (firstLink) setTimeout(() => {
+          if (forgeAnnouncement) {
+            if (!navWasOpen) return;
+            primaryNav.scrollTop = 0;
+            firstLink.focus({ preventScroll: true });
+          } else firstLink.focus();
+        }, 0);
       }
     }
 
+    dismissMenu = () => setNavOpen(false, false);
     setNavAccessibility(false);
     navToggle.addEventListener("click", () => {
       setNavOpen(!navWasOpen, true);
@@ -106,12 +317,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && navWasOpen && mobileNavQuery.matches) {
+        // Ask keeps the menu open even if Search handled Escape first.
+        const searchOpen = document.querySelector('.okh-search-overlay[data-open="true"]');
+        if (isAskJamie && (searchOpen || event.defaultPrevented)) return;
         event.preventDefault();
-        setNavOpen(false, true);
+        setNavOpen(false, !(forgeAnnouncement && searchOpen));
       }
     });
 
     const syncNavOnViewportChange = () => {
+      // Move focus before the collapsed menu becomes inert. Leave the reading
+      // position alone if the button and its focus ring have scrolled away.
+      if (forgeAnnouncement && mobileNavQuery.matches && !navWasOpen &&
+          primaryNav?.contains(document.activeElement) &&
+          !document.querySelector('.okh-search-overlay[data-open="true"]')) {
+        const box = navToggle.getBoundingClientRect();
+        const ring = 5; // 2px outline and 3px offset
+        if (box.top >= ring && box.bottom <= window.innerHeight - ring &&
+            box.left >= ring && box.right <= window.innerWidth - ring) {
+          navToggle.focus({ preventScroll: true });
+        }
+      }
+      resetProjectsMenu?.();
       if (!mobileNavQuery.matches) {
         navWasOpen = false;
         header.classList.remove("nav-open");
@@ -124,6 +351,134 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       mobileNavQuery.addListener(syncNavOnViewportChange);
     }
+  }
+
+  // Keep focus clear of the Forge header.
+  if (forgeAnnouncement) {
+    const phone = window.matchMedia("(max-width: 599px)");
+    const root = document.documentElement;
+    const announcement = header.querySelector(".site-specials--okh .site-specials-link");
+    const gap = 8; // Focus ring and rounding.
+    const updateHeader = () => {
+      // WebKit can focus body during a press.
+      const keepPosition = window.scrollY > 0 &&
+        (root.classList.contains("forge-tall-header") || header.contains(document.activeElement) ||
+         (document.activeElement === body && header.querySelector(".nav-open .primary-nav a[href]:active")) ||
+         document.activeElement?.closest(".okh-search-overlay"));
+      if (!keepPosition) {
+        const tooTall = header.getBoundingClientRect().height > window.innerHeight / 2;
+        root.classList.toggle("forge-tall-header", tooTall);
+      }
+      // Ignore any shift from the last resize.
+      if (announcement && !root.classList.contains("forge-tall-header")) {
+        const box = announcement.getBoundingClientRect();
+        const bottom = box.bottom - header.getBoundingClientRect().top;
+        const shift = Math.floor(window.innerHeight - gap - bottom);
+        if (shift < 0 && box.height + 2 * gap <= window.innerHeight) {
+          header.style.setProperty("--forge-announcement-shift", `0 ${shift}px`);
+          return;
+        }
+      }
+      header.style.removeProperty("--forge-announcement-shift");
+    };
+    updateHeader();
+    window.addEventListener("resize", updateHeader);
+    // Menu and window resizes can arrive separately.
+    if (typeof ResizeObserver === "function") {
+      for (const menu of header.querySelectorAll(".primary-nav .submenu")) {
+        let previousHeight = 0;
+        new ResizeObserver(() => {
+          const height = menu.clientHeight;
+          const lost = previousHeight - height;
+          const desktop = window.innerWidth > 768;
+          previousHeight = desktop ? height : 0;
+          if (!desktop || lost <= 0) return;
+          const item = menu.querySelector("a:focus-visible");
+          if (!item) return;
+          const top = menu.getBoundingClientRect().top + menu.clientTop;
+          const bottom = Math.min(window.innerHeight, top + height);
+          const box = item.getBoundingClientRect();
+          const ring = 5; // 2px outline and 3px offset
+          const overflow = box.bottom + ring - bottom;
+          // Preserve manual scrolling.
+          if (overflow > 0 && overflow <= lost && box.height + 2 * ring <= bottom - Math.max(0, top)) {
+            menu.scrollTop += Math.ceil(overflow);
+          }
+        }).observe(menu);
+      }
+    }
+    document.addEventListener("focusin", ({ target }) => {
+      if (!header.classList.contains("nav-open") || !target.closest(".site-specials--okh, main")) return;
+      dismissMenu?.();
+      // A canceled press can skip focusout.
+      if (target.closest("main") && window.scrollY > 0) updateHeader();
+    });
+    header.addEventListener("focusout", (event) => {
+      if (header.contains(event.relatedTarget)) return;
+      // Update padding before native scrolling.
+      if (event.target === announcement && event.relatedTarget?.closest?.("main")) updateHeader();
+      else requestAnimationFrame(updateHeader);
+    });
+    window.addEventListener("scroll", () => {
+      if (window.scrollY <= 0) updateHeader();
+    });
+    if (typeof ResizeObserver === "function") new ResizeObserver(updateHeader).observe(header);
+
+    function revealBox(box, top, bottom = window.innerHeight - gap, scroller = window) {
+      if (box.height > bottom - top) return;
+      if (scroller === window && (box.bottom <= 0 || box.top >= window.innerHeight)) return;
+      if (box.top < top || box.bottom > bottom) {
+        const delta = box.top < top ? Math.floor(box.top - top) : Math.ceil(box.bottom - bottom);
+        scroller.scrollBy({ top: delta, behavior: "instant" });
+      }
+    }
+
+    // Tab after Escape can beat the header scroll event.
+    announcement?.addEventListener("focus", (event) => {
+      updateHeader();
+      if (event.relatedTarget?.closest?.(".okh-search-overlay")) return;
+      if (document.activeElement !== announcement || !announcement.matches(":focus-visible") ||
+          !root.classList.contains("forge-tall-header") || header.classList.contains("nav-open") ||
+          document.querySelector('.okh-search-overlay[data-open="true"]')) return;
+      revealBox(announcement.getBoundingClientRect(), gap);
+    });
+
+    // Tab can clip wrapped links.
+    const menu = header.querySelector(".primary-nav");
+    menu?.addEventListener("focusin", ({ target }) => {
+      requestAnimationFrame(() => {
+        if (!phone.matches || !header.classList.contains("nav-open") ||
+            document.activeElement !== target || !target.matches("a:focus-visible")) return;
+        // WebKit can offset the link box from its text.
+        const box = target.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        const text = range.getBoundingClientRect();
+        const link = text.height && (box.top > text.bottom || box.bottom < text.top) ? text : box;
+        const panel = menu.getBoundingClientRect();
+        revealBox(link, panel.top + gap, panel.bottom - gap, menu);
+      });
+    });
+
+    // Reveal clipped focus without moving Search returns.
+    function revealFocus({ target }) {
+      if (target === okhSearchReturn) return;
+      const revision = okhSearchRevision;
+      requestAnimationFrame(() => {
+        if (revision !== okhSearchRevision || target !== document.activeElement || !target.matches(":focus-visible")) return;
+        const box = target.getBoundingClientRect();
+        const top = Math.max(0, header.getBoundingClientRect().bottom);
+        const toc = target.closest("#toc-widget.toc-follow-active");
+        if (!toc || toc.scrollHeight <= toc.clientHeight) return revealBox(box, top + gap);
+        // Scroll within the visible sidebar, allowing for the focus ring and rounding.
+        const edge = toc.getBoundingClientRect().top + toc.clientTop;
+        revealBox(box, Math.max(top, edge) + 6, Math.min(window.innerHeight, edge + toc.clientHeight) - 6, toc);
+      });
+    }
+    document.querySelector(".site-footer")?.addEventListener("focusin", revealFocus);
+    document.querySelector(".article-sidebar .toc-list")?.addEventListener("focusin", revealFocus);
+    document.querySelector(".forge-masthead [data-project-status-disclosure]")
+      ?.closest(".forge-masthead").addEventListener("focusin", revealFocus);
   }
 
   // Header shadow
@@ -143,7 +498,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (el) el.textContent = year;
   });
 
-  // ── Header controls wrapper (holds search + theme toggle) ───────────────────
+  // Header controls wrapper (holds search + theme toggle)
   // Created on all pages so injectTrigger() always has a consistent target.
   let headerControls = null;
   if (header) {
@@ -162,9 +517,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Brand sites keep data-theme="light" for shared rules while their
   // auto/light/dark preference is expressed through data-color-scheme.
-  const brandLocked =
-    body.classList.contains("glee-main") ||
-    body.classList.contains("askjamie-main");
+  const brandConfig = Object.values(BRAND_THEME_CONFIG).find(({ bodyClass }) =>
+    body.classList.contains(bodyClass)
+  );
+  const brandLocked = Boolean(brandConfig);
 
   const readStorage = (key) => {
     try {
@@ -196,9 +552,9 @@ document.addEventListener("DOMContentLoaded", () => {
       dark:   '<svg class="tt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
     };
     const STATE_ARIA  = {
-      system: "Switch to light mode",
-      light:  "Switch to dark mode",
-      dark:   "Switch to system mode",
+      system: okhLocaleText("Switch to light mode", "Passer au mode clair"),
+      light:  okhLocaleText("Switch to dark mode", "Passer au mode sombre"),
+      dark:   okhLocaleText("Switch to system mode", "Utiliser le thème du système"),
     };
 
     const savedTheme = readStorage("okh-theme");
@@ -251,12 +607,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // while their optional dark scheme is controlled independently.
     document.documentElement.setAttribute("data-theme", "light");
 
-    const isGlee = body.classList.contains("glee-main");
-    const schemeKey = isGlee ? "glee-color-scheme" : "askjamie-color-scheme";
+    const schemeKey = brandConfig.storageKey;
     const schemeStates = ["auto", "light", "dark"];
-    const schemeColors = isGlee
-      ? { light: "#d35b2d", dark: "#1e1b19" }
-      : { light: "#f5efe1", dark: "#2c5e6f" };
+    const schemeColors = {
+      light: brandConfig.light,
+      dark: brandConfig.dark,
+    };
     const schemeIcons = {
       auto: '<svg class="tt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
       light: '<svg class="tt-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
@@ -318,15 +674,20 @@ document.addEventListener("DOMContentLoaded", () => {
         writeStorage(schemeKey, schemeState);
       }
     });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key !== schemeKey) return;
+
+      schemeState = schemeStates.includes(event.newValue) ? event.newValue : "auto";
+      schemeToggle.dataset.state = schemeState;
+      schemeToggle.setAttribute("aria-label", schemeLabels[schemeState]);
+      schemeToggle.innerHTML = schemeIcons[schemeState];
+      applySchemeState(schemeState);
+    });
   }
 
-  // Language switcher dropdown (i18n pilot pages only -- the markup only
-  // exists on the four pilot routes and their /fr/, /de/, /es/
-  // equivalents, so this is a no-op everywhere else). Same disclosure
-  // shape as the theme toggle above: a small button shows the current
-  // state (here, the active page's language flag) and a click reveals
-  // the other options. Unlike the theme toggle this doesn't hold its own
-  // state -- each option is a real link to a different page.
+  // Language switcher: a button that reveals links to the same page in other
+  // languages. Only the four translated routes and their locale copies have it.
   document.querySelectorAll(".lang-switch").forEach((wrap) => {
     const toggle = wrap.querySelector(".lang-switch-toggle");
     const menu = wrap.querySelector(".lang-switch-menu");
@@ -337,6 +698,8 @@ document.addEventListener("DOMContentLoaded", () => {
       toggle.setAttribute("aria-expanded", "false");
     };
     const openMenu = () => {
+      // Two open panels would cover each other on a phone.
+      if (header?.classList.contains("nav-open")) dismissMenu?.();
       menu.hidden = false;
       toggle.setAttribute("aria-expanded", "true");
     };
@@ -367,11 +730,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Optional scroll animation. Visibility never depends on this controller.
+  const gleeReveal = body.classList.contains("glee-main");
+  const revealEls = document.querySelectorAll(".reveal-on-scroll");
+  function showWithoutObserver() {
+    // Both sibling sites mark fallback content visible. On the primary site
+    // that same marker starts an animation, so leave the base style in place.
+    revealEls.forEach((el) => el.classList.toggle("is-visible", gleeReveal || isAskJamie));
+  }
   let revealObserver;
   try {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
         typeof window.IntersectionObserver === "function") {
-      const revealEls = document.querySelectorAll(".reveal-on-scroll");
       revealObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -385,22 +754,21 @@ document.addEventListener("DOMContentLoaded", () => {
       );
 
       revealEls.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        const startsInViewport = rect.bottom > 0 && rect.top < window.innerHeight;
-        if (startsInViewport) {
-          el.classList.add("is-visible");
-        } else {
-          el.classList.add("is-reveal-animate");
+        if (gleeReveal) {
+          const rect = el.getBoundingClientRect();
+          const startsInViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+          el.classList.add(startsInViewport ? "is-visible" : "is-reveal-animate");
         }
+        if (isAskJamie) el.classList.add("is-reveal-ready");
         revealObserver.observe(el);
       });
     } else {
-      document.querySelectorAll(".reveal-on-scroll").forEach((el) => el.classList.add("is-visible"));
+      showWithoutObserver();
     }
   } catch (error) {
     // An unavailable enhancement must not interrupt anchors or other controls.
     revealObserver?.disconnect();
-    document.querySelectorAll(".reveal-on-scroll").forEach((el) => el.classList.add("is-visible"));
+    showWithoutObserver();
   }
 
   // Smooth scroll for internal anchors
@@ -428,10 +796,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // ── 3. GLEE · Under-construction overlay gate ────────────────────────────
+  // 3. GLEE · Under-construction overlay gate
   // Used on glee-fully.tools toolbox pages that are live-but-not-finished.
-  // Only initialize overlays that the page exposes.
-  const constructionOverlay = document.querySelector(".construction-overlay:not([hidden])");
+  // No-op on pages without `.construction-overlay`.
+  const constructionOverlay = document.querySelector(".construction-overlay");
 
   if (constructionOverlay) {
     constructionOverlay.setAttribute("role", "dialog");
@@ -530,7 +898,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const wide = window.matchMedia("(min-width: 1024px)");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const rail = toc.closest(".sidebar-rail, .manifesto-sidebar");
+  const column = toc.closest(
+    ".mac-body-with-sidebar, .pf-body-with-sidebar, .project-layout, .article-layout, .manifesto-layout"
+  );
   const header = document.querySelector(".site-header");
+  const stopBefore = toc.dataset.tocStopBefore
+    ? document.getElementById(toc.dataset.tocStopBefore)
+    : null;
   let position = 0;
   let frame = 0;
   let previousTime = 0;
@@ -561,13 +935,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const centered = Math.max(topGap, (window.innerHeight - box.height) / 2);
     const footerTop = footer.getBoundingClientRect().top + window.scrollY;
     const maximum = Math.max(0, footerTop - 32 - naturalTop - box.height);
-    const target = Math.min(Math.max(0, window.scrollY + centered - naturalTop), maximum);
+    const stopMaximum = stopBefore
+      ? stopBefore.getBoundingClientRect().top + window.scrollY - 30 - naturalTop - box.height
+      : maximum;
+    // Full-width panels can follow the sidebar's own column, so stay inside it.
+    const columnMaximum = column
+      ? Math.max(0, column.getBoundingClientRect().bottom + window.scrollY - naturalTop - box.height)
+      : maximum;
+    const upperBound = Math.min(maximum, stopMaximum, columnMaximum);
+    const target = Math.min(Math.max(0, window.scrollY + centered - naturalTop), upperBound);
     // Preserve the Mac Studio 8%-per-frame feel at 60 Hz on faster displays too.
     const elapsed = previousTime ? Math.min(64, time - previousTime) : 1000 / 60;
     const blend = reduced.matches ? 1 : 1 - Math.pow(0.92, elapsed / (1000 / 60));
     position += (target - position) * blend;
     // Clamp immediately at the footer even during a fast fling toward the bottom.
-    position = Math.min(position, maximum);
+    position = Math.min(position, upperBound);
     if (Math.abs(target - position) < 0.1) position = target;
     toc.style.transform = `translateY(${position}px)`;
     previousTime = time;
@@ -592,7 +974,7 @@ document.addEventListener("DOMContentLoaded", () => {
   schedule();
 }());
 
-// ── 4b. TOC scrollspy — active-link tracking for #toc-widget ───────────
+// 4b. TOC active-link tracking for #toc-widget
 // Works on any page that has id="toc-widget" with .toc-list anchor links.
 // Pairs with Section 4's lerp scroll-follow. No-op when widget is absent.
 (function () {
@@ -619,47 +1001,46 @@ document.addEventListener("DOMContentLoaded", () => {
   setTimeout(setActive, 100);
 }());
 
-// ── 5. OKH Search — overlay + dedicated /search/ page ──────────────────────
-// Consolidated from search.js (2026-05-03). All 26 production pages load this.
-// Index: /assets/data/search-index.json. HTML metadata owns its cache version.
-// Keyboard: Ctrl/Cmd+K or "/" to open · Esc to close · ↑/↓ navigate · ↵ follow
+// 5. Search overlay and /search/
 (function () {
   "use strict";
 
-  // French is the only reviewed, indexable locale. German and Spanish remain
-  // noindex drafts with intentionally empty indexes, so they search the
-  // English catalog until their publication gate explicitly promotes them.
-  const SEARCH_INDEXES = { fr: "/assets/data/search-index.fr.json" };
+  // AskJamie uses English. Glee caches by build hash.
+  const isAskJamie = document.body.classList.contains("askjamie-main");
+  const isGlee = () => document.body.classList.contains("glee-main");
   const pageLocale = (document.documentElement.lang || "en").toLowerCase().split("-", 1)[0];
-  const indexVersion = document.querySelector('meta[name="search-index-version"]')?.content || "";
+  const indexVersion = isGlee() ? document.querySelector('meta[name="search-index-version"]')?.content : "";
   const englishIndex = "/assets/data/search-index.json" +
     (/^[a-f0-9]{8}$/.test(indexVersion) ? "?v=" + indexVersion : "");
-  const INDEX_URL = SEARCH_INDEXES[pageLocale] || englishIndex;
-  const usesEnglishFallback = pageLocale === "de" || pageLocale === "es";
+  const INDEX_URL = !isAskJamie && pageLocale === "fr" ? "/assets/data/search-index.fr.json" : englishIndex;
+  const SEARCH_INDEX_TIMEOUT_MS = 10_000;
+  const usesEnglishFallback = isAskJamie ? pageLocale !== "en" : pageLocale === "de" || pageLocale === "es";
   const scopeNotice = usesEnglishFallback ? " Search English content." : "";
-  const isGlee = () => document.body.classList.contains("glee-main");
   const searchCopy = () => isGlee() ? {
     label: "Search Glee‑fully Tools",
     placeholder: "Search tools, branches, and everyday tasks…",
     introduction: "Find Tool-ettes, branch guides, and pages across the Glee‑fully Toolbox.",
     suggestions: ["resume", "budget", "scheduling", "travel", "journal"],
-  } : document.body.classList.contains("askjamie-main") ? {
+  } : isAskJamie ? {
     label: "Search AskJamie",
     placeholder: "Search tools, guides, and questions…",
     introduction: "Find tools, guides, and pages across AskJamie.",
     suggestions: ["writing", "resume", "decisions", "clarity"],
   } : {
-    label: "Search OverKill Hill",
-    placeholder: "Search the Forge: articles, projects, ideas…",
-    introduction: "Search across writings, projects, manifesto, and the Council archives.",
-    suggestions: ["mermaid", "ROY", "council", "manifesto", "diagram", "visual edition"],
+    label: okhLocaleText("Search OverKill Hill", "Rechercher sur OverKill Hill"),
+    placeholder: okhLocaleText("Search the Forge: articles, projects, ideas…", "Rechercher dans la forge : articles, projets, idées…"),
+    introduction: okhLocaleText("Search across writings, projects, manifesto, and the Council archives.", "Recherchez parmi les pages disponibles en français. La recherche complète donne accès au contenu en anglais."),
+    suggestions: /^fr(?:-|$)/i.test(document.documentElement.lang || "")
+      ? ["projets", "protocoles", "contact", "IA"]
+      : ["mermaid", "ROY", "council", "manifesto", "diagram", "visual edition"],
   };
 
-  // ----- index loader (cached promise) -----
   let _indexPromise = null;
   function loadIndex(forceRetry) {
     if (!_indexPromise || forceRetry) {
-      _indexPromise = fetch(INDEX_URL, { credentials: "same-origin" })
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), SEARCH_INDEX_TIMEOUT_MS);
+      _indexPromise = fetch(INDEX_URL, { credentials: "same-origin", signal: controller.signal })
         .then((r) => {
           if (!r.ok) throw new Error("Index fetch failed: " + r.status);
           return r.json();
@@ -669,6 +1050,7 @@ document.addEventListener("DOMContentLoaded", () => {
           if (!Array.isArray(entries)) throw new Error("Invalid search index schema");
           return entries.map((entry) => ({ ...entry, category: entry.category || entry.section || "Page" }));
         })
+        .finally(() => clearTimeout(timeoutId))
         .catch((err) => {
           console.warn("[okh-search] index load failed:", err);
           throw err;
@@ -677,7 +1059,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return _indexPromise;
   }
 
-  // ----- scoring -----
   function normalizeSearchText(value) {
     return String(value || "")
       .normalize("NFKD")
@@ -739,7 +1120,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return scored.slice(0, normalized.limit || 30).map(([s, e]) => ({ score: s, entry: e }));
   }
 
-  // ----- snippet + highlight -----
   function escapeHtml(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -815,18 +1195,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function categoryLabel(category) {
     const labels = {
-      Home: "Home",
-      Brand: "Brand",
-      Project: "Project",
-      About: "About",
-      Projects: "Projects",
-      Contact: "Contact",
-      Page: "Page",
+      Home: okhLocaleText("Home", "Accueil"),
+      Brand: okhLocaleText("Brand", "Marque"),
+      Project: okhLocaleText("Project", "Projet"),
+      About: okhLocaleText("About", "À propos"),
+      Projects: okhLocaleText("Projects", "Projets"),
+      Contact: okhLocaleText("Contact", "Contact"),
+      Page: okhLocaleText("Page", "Page"),
     };
     return labels[category] || category;
   }
 
-  // ----- result rendering -----
   function renderResultHtml(result, tokens) {
     const e = result.entry;
     const snip = snippetFor(e, tokens, 220);
@@ -834,7 +1213,7 @@ document.addEventListener("DOMContentLoaded", () => {
       '<div class="okh-search-result-meta">' +
         '<span class="okh-search-result-cat">'  + escapeHtml(categoryLabel(e.category || "Page")) + "</span>" +
         (e.branch_label ? '<span>' + escapeHtml(e.branch_label) + '</span>' : "") +
-        (e.publication_state ? '<span class="okh-search-result-state">' + escapeHtml({live: "Live catalog entry", beta: "Beta", unavailable: "Unavailable"}[e.publication_state] || e.publication_state) + '</span>' : "") +
+        (e.publication_state ? '<span class="okh-search-result-state">' + escapeHtml({live: okhLocaleText("Live catalog entry", "Entrée du catalogue en ligne"), beta: okhLocaleText("Beta", "Bêta"), unavailable: okhLocaleText("Unavailable", "Indisponible")}[e.publication_state] || e.publication_state) + '</span>' : "") +
         '<span class="okh-search-result-url">'  + escapeHtml(e.url) + "</span>" +
       "</div>" +
       '<h3 class="okh-search-result-title">' + highlight(e.title || e.url, tokens) + "</h3>" +
@@ -842,7 +1221,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
   }
 
-  // ── Overlay (every page) ────────────────────────────────────────────────
+  // Overlay (every page)
   function buildOverlay() {
     if (document.querySelector(".okh-search-overlay")) return null;
     const wrap = document.createElement("div");
@@ -857,18 +1236,18 @@ document.addEventListener("DOMContentLoaded", () => {
             '<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />' +
           "</svg>" +
           '<input type="search" class="okh-search-input" autocomplete="off" spellcheck="false" ' +
-            'placeholder="' + escapeHtml(searchCopy().placeholder) + '" aria-label="' + "Search" + '" />' +
-          '<button type="button" class="okh-search-close" aria-label="' + "Close search" + '">' + "Esc" + '</button>' +
+            'placeholder="' + escapeHtml(searchCopy().placeholder) + '" aria-label="' + okhLocaleText("Search", "Rechercher") + '" />' +
+          '<button type="button" class="okh-search-close" aria-label="' + okhLocaleText("Close search", "Fermer la recherche") + '">' + okhLocaleText("Esc", "Échap") + '</button>' +
         "</div>" +
-        '<div class="okh-search-results" role="list" aria-label="' + "Search results" + '"></div>' +
+        '<div class="okh-search-results" role="list" aria-label="' + okhLocaleText("Search results", "Résultats de recherche") + '"></div>' +
         '<div class="okh-search-status sr-only" role="status" aria-live="polite" aria-atomic="true"></div>' +
         '<div class="okh-search-footer">' +
           '<div class="okh-search-keys">' +
-            "<span><kbd>↑</kbd><kbd>↓</kbd> " + "navigate" + "</span>" +
-            "<span><kbd>↵</kbd> " + "open" + "</span>" +
-            "<span><kbd>" + "Esc" + "</kbd> " + "close" + "</span>" +
+            "<span><kbd>↑</kbd><kbd>↓</kbd> " + okhLocaleText("navigate", "parcourir") + "</span>" +
+            "<span><kbd>↵</kbd> " + okhLocaleText("open", "ouvrir") + "</span>" +
+            "<span><kbd>" + okhLocaleText("Esc", "Échap") + "</kbd> " + okhLocaleText("close", "fermer") + "</span>" +
           "</div>" +
-          '<a href="/search/">' + "Open full search →" + '</a>' +
+          '<a href="/search/">' + okhLocaleText("Open full search →", "Ouvrir la recherche complète (contenu en anglais) →") + '</a>' +
         "</div>" +
       "</div>"
     );
@@ -907,11 +1286,22 @@ document.addEventListener("DOMContentLoaded", () => {
       setActive(index);
       results[Math.min(index, results.length - 1)].focus();
     }
+    if (isAskJamie) input.addEventListener("focus", () => setActive(0));
     input.addEventListener("keydown", event => {
+      // Let text composition and modified editing shortcuts keep input focus.
+      if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         const current = links().findIndex(link => link.getAttribute("data-active") === "true");
-        focusResult(Math.max(0, current + (event.key === "ArrowDown" ? 1 : -1)));
+        if (document.activeElement === input) {
+          if (event.key === "ArrowDown") {
+            focusResult(0);
+          } else {
+            focusResult(current > 0 ? current - 1 : links().length - 1);
+          }
+        } else {
+          focusResult(current + (event.key === "ArrowDown" ? 1 : -1));
+        }
       } else if (event.key === "Enter" && links().length) {
         event.preventDefault();
         (links().find(link => link.getAttribute("data-active") === "true") || links()[0]).click();
@@ -951,22 +1341,25 @@ document.addEventListener("DOMContentLoaded", () => {
     let lastTokens     = [];
     let lastFocus      = null;
     let focusTimer     = null;
+    let openingHash = "";
+    let previousOverflow = "";
+    let previousScrollbarGutter = null;
     let indexState     = "loading";
 
     function showLoading() {
       indexState = "loading";
-      list.innerHTML = '<p class="okh-search-loading">' + "Loading search index…" + '</p>';
-      status.textContent = "Loading search index…";
+      list.innerHTML = '<p class="okh-search-loading">' + okhLocaleText("Loading search index…", "Chargement de l’index de recherche…") + '</p>';
+      status.textContent = okhLocaleText("Loading search index…", "Chargement de l’index de recherche…");
     }
 
     function setLoadError(error) {
       indexState = "error";
       list.innerHTML =
         '<div class="okh-search-noresults okh-search-noresults--error">' +
-          "<p>" + "Search could not load the index." + "</p>" +
-          '<button type="button" class="okh-search-retry">' + "Retry search index" + '</button>' +
+          "<p>" + okhLocaleText("Search could not load the index.", "La recherche n’a pas pu charger l’index.") + "</p>" +
+          '<button type="button" class="okh-search-retry">' + okhLocaleText("Retry search index", "Réessayer de charger l’index") + '</button>' +
         "</div>";
-      status.textContent = "Search index failed to load.";
+      status.textContent = okhLocaleText("Search index failed to load.", "Impossible de charger l’index de recherche.");
       console.warn("[okh-search] overlay index load failed:", error);
       list.querySelector(".okh-search-retry").addEventListener("click", () => {
         showLoading();
@@ -988,6 +1381,19 @@ document.addEventListener("DOMContentLoaded", () => {
       if (overlay.dataset.open === "true") return;
       // Pointer activation does not focus buttons in every browser.
       lastFocus = opener || document.activeElement;
+      openingHash = location.hash;
+      okhSearchRevision += 1;
+      previousOverflow = document.documentElement.style.overflow;
+      previousScrollbarGutter = null;
+      // Keep a classic scrollbar's layout space while search locks scrolling.
+      // Existing stable gutters and overlay-scrollbar layouts need no override.
+      if (innerWidth > document.documentElement.clientWidth && !getComputedStyle(document.documentElement).getPropertyValue("scrollbar-gutter").includes("stable")) {
+        previousScrollbarGutter = {
+          value: document.documentElement.style.getPropertyValue("scrollbar-gutter"),
+          priority: document.documentElement.style.getPropertyPriority("scrollbar-gutter"),
+        };
+        document.documentElement.style.setProperty("scrollbar-gutter", "stable");
+      }
       overlay.dataset.open = "true";
       document.documentElement.style.overflow = "hidden";
       showLoading();
@@ -997,23 +1403,51 @@ document.addEventListener("DOMContentLoaded", () => {
         render();
       }).catch(setLoadError);
       focusTimer = setTimeout(() => {
-        // Do not steal focus after a visitor has already entered the panel.
         if (overlay.dataset.open === "true" && !overlay.contains(document.activeElement)) input.focus();
       }, 30);
     }
-    function close() {
+    function restoreSearchFocus(target) {
+      if (!okhCanFocus(target)) target = document.querySelector(".okh-search-trigger");
+      if (!okhCanFocus(target)) return;
+      const temporary = !target.hasAttribute("tabindex") && target.tabIndex < 0;
+      if (temporary) target.setAttribute("tabindex", "-1");
+      okhSearchReturn = target;
+      try { target.focus({ preventScroll: true }); } catch (_) { /* Best effort. */ }
+      finally { okhSearchReturn = null; }
+      if (temporary) {
+        const cleanup = () => { if (target.getAttribute("tabindex") === "-1") target.removeAttribute("tabindex"); };
+        if (document.activeElement === target) target.addEventListener("blur", cleanup, { once: true });
+        else cleanup();
+      }
+    }
+    function close(restoreFocus = true, target = lastFocus) {
+      okhSearchRevision += 1;
       clearTimeout(focusTimer);
       overlay.dataset.open = "false";
-      document.documentElement.style.overflow = "";
-      if (lastFocus && typeof lastFocus.focus === "function") {
-        try { lastFocus.focus(); } catch (e) { /* ignore */ }
+      document.documentElement.style.overflow = previousOverflow;
+      if (previousScrollbarGutter
+          && document.documentElement.style.getPropertyValue("scrollbar-gutter") === "stable"
+          && document.documentElement.style.getPropertyPriority("scrollbar-gutter") === "") {
+        document.documentElement.style.setProperty("scrollbar-gutter", previousScrollbarGutter.value, previousScrollbarGutter.priority);
+      }
+      previousScrollbarGutter = null;
+      if (restoreFocus) {
+        if (isAskJamie && target?.isConnected && target.closest("#navigation[inert]")) {
+          target = document.querySelector('.nav-toggle[aria-controls="navigation"]');
+        } else if (isAskJamie && okhFocusCandidate(target) &&
+                   target.closest("#navigation .submenu") && !target.getClientRects().length) {
+          // Restore :focus-within before focusing the submenu link.
+          const parent = target.closest(".has-submenu")?.querySelector(":scope > a");
+          if (okhCanFocus(parent)) parent.focus({ preventScroll: true });
+        }
+        restoreSearchFocus(target);
       }
       lastFocus = null;
     }
     function renderEmpty() {
       overlay.querySelector(".okh-search-footer a").href = "/search/";
       list.innerHTML = emptyStateHtml();
-      status.textContent = "Search ready. Enter a term or choose a suggested search.";
+      status.textContent = okhLocaleText("Search ready. Enter a term or choose a suggested search.", "La recherche est prête. Saisissez un terme ou choisissez une suggestion.");
       list.querySelectorAll("button[data-q]").forEach((btn) => {
         btn.addEventListener("click", () => {
           input.value = btn.getAttribute("data-q") || "";
@@ -1027,8 +1461,8 @@ document.addEventListener("DOMContentLoaded", () => {
       overlay.querySelector(".okh-search-footer a").href = "/search/" + (q ? "?q=" + encodeURIComponent(q) : "");
       if (indexState !== "ready") return;
       if (!entries.length) {
-        list.innerHTML = '<p class="okh-search-empty">' + "No indexed pages are available." + '</p>';
-        status.textContent = "No indexed pages are available.";
+        list.innerHTML = '<p class="okh-search-empty">' + okhLocaleText("No indexed pages are available.", "Aucune page indexée n’est disponible.") + '</p>';
+        status.textContent = okhLocaleText("No indexed pages are available.", "Aucune page indexée n’est disponible.");
         return;
       }
       if (!q) { renderEmpty(); currentResults = []; lastTokens = []; return; }
@@ -1036,9 +1470,9 @@ document.addEventListener("DOMContentLoaded", () => {
       currentResults = search(entries, q, 12);
       if (!currentResults.length) {
         list.innerHTML =
-          '<div class="okh-search-noresults"><p>' + "No matches for " + '<strong>' +
-          escapeHtml(q) + "</strong>.</p><p>" + "Try " + searchCopy().suggestions.map(escapeHtml).join(", ") + ".</p></div>";
-        status.textContent = "No search results for " + q + ".";
+          '<div class="okh-search-noresults"><p>' + okhLocaleText("No matches for ", "Aucun résultat pour ") + '<strong>' +
+          escapeHtml(q) + "</strong>.</p><p>" + okhLocaleText("Try ", "Essayez ") + searchCopy().suggestions.map(escapeHtml).join(", ") + ".</p></div>";
+        status.textContent = okhLocaleText("No search results for ", "Aucun résultat de recherche pour ") + q + ".";
         return;
       }
       list.innerHTML = currentResults.map((r) => (
@@ -1049,9 +1483,39 @@ document.addEventListener("DOMContentLoaded", () => {
       markFirstResult(list);
       status.textContent = currentResults.length +
         (currentResults.length === 1
-          ? " result found for "
-          : " results found for ") + q + ".";
+          ? okhLocaleText(" result found for ", " résultat trouvé pour ")
+          : okhLocaleText(" results found for ", " résultats trouvés pour ")) + q + ".";
     }
+    window.addEventListener("popstate", () => {
+      okhSearchRevision += 1;
+      if (overlay.dataset.open !== "true") return;
+      if (location.hash === openingHash) { close(); return; }
+      let target = null;
+      try { if (location.hash) target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
+      catch (_) { /* Invalid fragments use the visible search trigger. */ }
+      // Legacy article fragments are empty hidden spans immediately before a
+      // heading. Skip only that marker chain; never focus arbitrary hidden UI.
+      if (target?.matches('span[aria-hidden="true"]:empty')) {
+        let heading = target.nextElementSibling;
+        while (heading?.matches('span[aria-hidden="true"]:empty')) heading = heading.nextElementSibling;
+        if (heading?.matches('h1, h2, h3, h4, h5, h6')) target = heading;
+      }
+      close(false);
+      const revision = okhSearchRevision;
+      // Native history restores scroll after popstate. Only this dismissed search
+      // may restore focus, and a newer open/close/history action cancels it.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (revision !== okhSearchRevision || overlay.dataset.open === "true") return;
+        const active = document.activeElement;
+        if (active && active !== document.body && active !== document.documentElement
+            && !overlay.contains(active) && active !== target) return;
+        const rect = okhCanFocus(target) ? target.getBoundingClientRect() : null;
+        const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom || 0;
+        const visible = rect && rect.top >= Math.max(0, headerBottom) && rect.top < innerHeight;
+        restoreSearchFocus(visible ? target : document.querySelector(".okh-search-trigger"));
+      }));
+    });
+
     input.addEventListener("input", render);
     initResultNavigation(input, list);
     closeBtn.addEventListener("click", close);
@@ -1096,13 +1560,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn      = document.createElement("button");
     btn.type       = "button";
     btn.className  = "okh-search-trigger";
-    btn.setAttribute("aria-label", "Open search (" + shortcut + ")");
+    btn.setAttribute("aria-label", okhLocaleText("Search ", "Rechercher ") + shortcut);
     btn.innerHTML = (
       '<svg class="okh-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" ' +
         'stroke="currentColor" stroke-width="2" aria-hidden="true">' +
         '<circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />' +
       "</svg>" +
-      '<span class="okh-search-label">' + "Search" + '</span>' +
+      '<span class="okh-search-label">' + okhLocaleText("Search", "Rechercher") + '</span> ' +
       '<kbd>' + shortcut + '</kbd>'
     );
     btn.addEventListener("click", (e) => { e.preventDefault(); openFn(btn); });
@@ -1121,7 +1585,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(btn);
   }
 
-  // ── Dedicated /search/ page ─────────────────────────────────────────────
+  // Dedicated /search/ page
   function initSearchPage() {
     const input = document.getElementById("search-page-input") || document.querySelector("[data-glee-search-inline-input]");
     const list  = document.getElementById("search-results") || document.querySelector("[data-glee-search-inline-results]");
@@ -1141,12 +1605,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (error) {
         list.innerHTML = listMarkup(
           '<div class="okh-search-noresults okh-search-noresults--error">' +
-            "<p>" + "Search could not load the index." + "</p>" +
-            "<p>" + "Check your connection, then try again." + "</p>" +
-            '<button type="button" class="okh-search-retry">' + "Retry search index" + '</button>' +
+            "<p>" + okhLocaleText("Search could not load the index.", "La recherche n’a pas pu charger l’index.") + "</p>" +
+            "<p>" + okhLocaleText("Check your connection, then try again.", "Vérifiez votre connexion, puis réessayez.") + "</p>" +
+            '<button type="button" class="okh-search-retry">' + okhLocaleText("Retry search index", "Réessayer de charger l’index") + '</button>' +
           "</div>");
         list.querySelector(".okh-search-retry").addEventListener("click", () => initialize(true));
-        if (stats) stats.textContent = "Search index failed to load.";
+        if (stats) stats.textContent = okhLocaleText("Search index failed to load.", "Impossible de charger l’index de recherche.");
         return true;
       }
       return false;
@@ -1169,6 +1633,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function normalizeCategory(category) {
+      // History can restore a filter before its button exists.
+      if (isAskJamie && !indexLoaded) return category;
       if (!cats || category === "all") return "all";
       return Array.from(cats.querySelectorAll("button")).some((button) =>
         button.getAttribute("data-cat") === category
@@ -1195,19 +1661,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       if (!indexLoaded) {
         list.innerHTML = "";
-        if (stats) stats.textContent = "Loading index…";
+        if (stats) stats.textContent = okhLocaleText("Loading index…", "Chargement de l’index…");
         return;
       }
       if (!entries.length) {
-        list.innerHTML = listMarkup('<p class="okh-search-empty">' + "No indexed pages are available." + '</p>');
-        if (stats) stats.textContent = "No indexed pages are available.";
+        list.innerHTML = listMarkup('<p class="okh-search-empty">' + okhLocaleText("No indexed pages are available.", "Aucune page indexée n’est disponible.") + '</p>');
+        if (stats) stats.textContent = okhLocaleText("No indexed pages are available.", "Aucune page indexée n’est disponible.");
         return;
       }
       if (!q && !isGlee()) {
         list.innerHTML = "";
         if (stats) stats.textContent = entries.length
           ? "Type to search " + entries.length + " indexed entries." + scopeNotice
-          : "Loading index…" + scopeNotice;
+          : okhLocaleText("Loading index…", "Chargement de l’index…") + scopeNotice;
         return;
       }
       const tokens = tokenize(q);
@@ -1216,11 +1682,11 @@ document.addEventListener("DOMContentLoaded", () => {
           .slice(0, 60).map((entry) => ({ entry }));
       if (!results.length) {
         list.innerHTML = listMarkup(
-          '<div class="search-empty-state"><p>' + "No matches for " + '<strong>' +
+          '<div class="search-empty-state"><p>' + okhLocaleText("No matches for ", "Aucun résultat pour ") + '<strong>' +
           escapeHtml(q) + "</strong>" +
           (activeCategory !== "all" ? ' in <em>' + escapeHtml(activeCategory) + "</em>" : "") +
           ".</p></div>");
-        if (stats) stats.textContent = "0 results";
+        if (stats) stats.textContent = okhLocaleText("0 results", "0 résultat");
         return;
       }
       if (stats) stats.textContent =
@@ -1278,22 +1744,29 @@ document.addEventListener("DOMContentLoaded", () => {
       indexLoadError = null;
       indexLoaded = false;
       list.innerHTML = "";
-      if (stats) stats.textContent = "Loading index…";
+      if (stats) stats.textContent = okhLocaleText("Loading index…", "Chargement de l’index…");
       loadIndex(retry).then((d) => {
         indexLoadError = null;
         indexLoaded = true;
         entries = d;
         const initial = readQueryFromURL();
-        input.value = initial.q;
+        // AskJamie may already have edits.
+        if (!isAskJamie) input.value = initial.q;
         activeCategory = initial.category || "all";
         buildCategoryChips();
         activeCategory = normalizeCategory(activeCategory);
         syncCategoryButtons();
-        input.focus();
+        // Preserve link and dialog focus.
+        if (!isAskJamie || (document.activeElement === document.body &&
+            !document.querySelector('.okh-search-overlay[data-open="true"]'))) {
+          input.focus();
+        }
         render();
       }).catch(setIndexLoadError);
     }
-    input.value = readQueryFromURL().q;
+    const initialState = readQueryFromURL();
+    if (!isAskJamie || !input.value) input.value = initialState.q;
+    if (isAskJamie) activeCategory = initialState.category;
     initialize(false);
 
     input.addEventListener("input", () => {
@@ -1306,7 +1779,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (form) form.addEventListener("submit", (event) => { event.preventDefault(); render(); });
   }
 
-  // ── Bootstrap ────────────────────────────────────────────────────────────
+  // Bootstrap
   function loadBrandModule() {
     const body = document.body;
     const moduleUrl = body.classList.contains("glee-main")
