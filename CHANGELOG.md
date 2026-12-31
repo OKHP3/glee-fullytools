@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- `theme.css` is now the same file as on OverKill Hill. The site looks the same, except that a menu taller than the
+  window can be scrolled, and at exactly 768 px the mobile menu lists its sub-items. Edit the file in OverKill Hill;
+  `scripts/sync-theme-css.py` and a weekly workflow bring changes here.
 - Added `docs/suite-promise.md` as the authoritative contract for the current
   vision, public-vs-external boundary, inventory vocabulary, Tool-ette
   publication states, owner decisions, and phase completion criteria.

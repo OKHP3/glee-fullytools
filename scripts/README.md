@@ -40,6 +40,7 @@ follows the same convention as `askjamie/scripts/README.md`.
 | `resilience-qa.py` | active | Installability, offline lifecycle, cross-browser, crawler, and third-party failure acceptance checks |
 | `serve-site.py` | active | Local preview server |
 | `sparkle-qa.py` | active | Sparkle-loader QA (`.github/workflows/sparkle-qa.yml`) |
+| `sync-theme-css.py` | active | Copies `theme.css` and the fonts it names from one exact OverKill Hill commit; refuses an incomplete source or a local edit. `sync-theme-css.yml` runs it weekly and opens a pull request |
 | `sync-foundation-files.py` | active, review required | Dry-run foundation inventory; legacy write modes choose by Git touch time and require explicit per-file source/target review before use |
 | `sync-css-version.py` | active | CSS and JavaScript cache-version sync, including the dynamic adapter import and offline shell; run after content generators (has its own test coverage) |
 | `sync-image-alt.py` | active | Image alt-text sync (invoked by `validate-site.py`) |
