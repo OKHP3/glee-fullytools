@@ -58,7 +58,7 @@ behind Glee-fully tooling. It is a public explanation, not a hosted builder laun
 
 ### 🧭 Where this fits
 
-This repository is the public Glee-fully site and catalog. New Tools and Tool-ettes start in [Glee-fully Tools FoundRy](https://github.com/OKHP3/glee-fullytools-foundry), a workbench that runs on your own computer and is never served as a website. It also keeps the source of the original GPTs.
+This repository is the public Glee-fully site and catalog. New Tools and Tool-ettes start in [Glee-fully Tools FoundRy](https://github.com/OKHP3/glee-fullytools-foundry), a workbench that runs on your own computer. It also keeps the source of the original GPTs.
 
 [Glee-fully Chai Chasers](https://github.com/OKHP3/glee-fully-chai-chasers) is the playable game on the [arcade page](https://glee-fully.tools/arcade/). Its code, art and sound live in its own repository.
 
