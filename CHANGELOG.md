@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Added the OverKill Hill P³ Discord invite to the Connect list in every footer,
+  after YouTube. Glee-fully has its own section in that server.
+- Diagrams on the Ecosystem and Universe pages run on Mermaid 13.0.0 and use the
+  site's own colors in light and dark. Labels in dark mode are readable again.
+- `app.js` and `mermaid-init.js` are now the same files as on OverKill Hill.
+- `theme.css` is now the same file as on OverKill Hill. The site looks the same, except that a menu taller than the
+  window can be scrolled, and at exactly 768 px the mobile menu lists its sub-items. Edit the file in OverKill Hill;
+  `scripts/sync-theme-css.py` and a weekly workflow bring changes here.
 - Removed every launch link to the retired Custom GPTs and corrected the copy that
   still presented them as available. All 42 Tool-ettes are now Unavailable, each
   page links to `/next-chapter/`, and sibling links point to catalog pages.
