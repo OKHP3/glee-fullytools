@@ -5,7 +5,7 @@
   "sources": [
     {
       "origin": "https://glee-fully.tools",
-      "sha256": "23a4dc3b0e75e85e2c1ca617063d3f4eb992fda1aadcecbb8fa61e5816e0f19d",
+      "sha256": "ce26d9a8d6308e8e4b7a69e171a86a141efe852c2bc78f501ca7aad31fa566ae",
       "records": 62
     }
   ],
@@ -84,7 +84,7 @@
       "id": "https://glee-fully.tools/next-chapter/",
       "url": "https://glee-fully.tools/next-chapter/",
       "title": "Our Next Chapter | Glee-fully Personalizable Tools",
-      "description": "Glee-fully is preparing for Custom GPT retirement on December 11, 2026, preserving useful ideas and developing reusable Agent Skills and plugins.",
+      "description": "OpenAI retired most Custom GPTs on December 11, 2026. Glee-fully is preserving the useful ideas and developing reusable Agent Skills and plugins.",
       "origin": "https://glee-fully.tools",
       "status": "Published page",
       "indexed": true,

@@ -12,7 +12,7 @@ their vision, phase, and inventory language must agree with this contract.
 
 ## Custom GPT platform transition
 
-OpenAI's [retirement and migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq), checked September 29, 2026, schedules standard Custom GPT retirement for December 11, 2026. Qualified Enterprise deferrals are workspace-specific.
+OpenAI's [retirement and migration FAQ](https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq), checked December 31, 2026, says Custom GPTs retired on December 11, 2026 for most accounts and workspaces. Approved deferrals are workspace-specific.
 
 The owner is actively preserving and replatforming concepts as reusable Agent Skills and plugins. The [public next chapter page](/next-chapter/) explains this direction. All 50 catalog pages and nine supporting pages present inline disclosures that work without JavaScript. Every indexed page links to the transition page.
 
