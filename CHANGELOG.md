@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Added the OverKill Hill P³ Discord invite to the Connect list in every footer,
+  after YouTube. Glee-fully has its own section in that server.
 - Diagrams on the Ecosystem and Universe pages run on Mermaid 13.0.0 and use the
   site's own colors in light and dark. Labels in dark mode are readable again.
 - `app.js` and `mermaid-init.js` are now the same files as on OverKill Hill.
