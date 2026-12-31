@@ -10,6 +10,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `theme.css` is now the same file as on OverKill Hill. The site looks the same, except that a menu taller than the
   window can be scrolled, and at exactly 768 px the mobile menu lists its sub-items. Edit the file in OverKill Hill;
   `scripts/sync-theme-css.py` and a weekly workflow bring changes here.
+- Removed every launch link to the retired Custom GPTs and corrected the copy that
+  still presented them as available. All 42 Tool-ettes are now Unavailable, each
+  page links to `/next-chapter/`, and sibling links point to catalog pages.
+
 - Added `docs/suite-promise.md` as the authoritative contract for the current
   vision, public-vs-external boundary, inventory vocabulary, Tool-ette
   publication states, owner decisions, and phase completion criteria.

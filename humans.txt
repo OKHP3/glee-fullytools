@@ -17,5 +17,6 @@
   IDE: Replit
   Components: Hand-written HTML, CSS, vanilla JS, Python tooling.
   No build step. No backend. No tracking beyond GA basics.
-  Every Tool-ette is a focused Custom GPT — a friendly little helper
-  for one corner of life, work, or wonder.
+  Every Tool-ette began as a focused Custom GPT, a friendly little helper
+  for one corner of life, work, or wonder. OpenAI retired Custom GPTs on
+  December 11, 2026 for most accounts and workspaces; the ideas stay here.

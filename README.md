@@ -31,8 +31,9 @@ Custom GPTs on December 11, 2026 for most accounts and workspaces. The owner is 
 replatforming the original concepts into reusable Agent Skills and plugins.
 See the [public transition page](https://glee-fully.tools/next-chapter/).
 
-The catalog preserves 42 Tool-ettes. Its original 1 live, 24 beta and 17
-unavailable labels describe the GPT catalog, not replacement readiness.
+The catalog preserves 42 Tool-ettes. All 42 are marked unavailable because their
+original GPTs are retired. The pages stay as concept records and link to the
+transition page instead of ChatGPT.
 The authoritative inventory and completion contract live in
 [`docs/suite-promise.md`](docs/suite-promise.md).
 
