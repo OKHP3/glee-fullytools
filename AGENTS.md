@@ -76,7 +76,10 @@ dates and counts.
   and `.agents/` is development or agent content and is excluded by site tools.
 - `assets/css/theme.css` is the shared stylesheet. Edit it in OverKill Hill only.
   `scripts/sync-theme-css.py` brings it here, and a test fails when the copy was
-  changed locally. `assets/js/app.js` provides
+  changed locally. `app.js` and `mermaid-init.js` in `assets/js/` are shared the
+  same way but copied by hand, and no test compares them. `app.js` names the hash of
+  `glee-site-enhancements.js`, so editing that file also needs an `app.js` change
+  in OverKill Hill. `assets/js/app.js` provides
   shared browser behavior, including navigation, search, theme handling, and
   reading progress. `mermaid-init.js` is loaded only for the two Mermaid pages.
 - Python scripts under `scripts/` maintain pages, indexes, feeds, icons, and QA
