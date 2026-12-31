@@ -34,7 +34,8 @@ invariant).
 - Mac: `/Volumes/OKH-Local/04_GitHub_Mirrors/Glee-fullyTools`
 
 **Related repos:**
-- [Glee-fullyTools-FoundRy](https://github.com/OKHP3/Glee-fullyTools-FoundRy)
+- [Glee-fullyTools-FoundRy](https://github.com/OKHP3/Glee-fullyTools-FoundRy): the local workbench where Tools and Tool-ettes start. It also holds the source of the 50 former `glee-fully-gpt*` repositories, which were deleted in November 2026.
+- [glee-fully-chai-chasers](https://github.com/OKHP3/glee-fully-chai-chasers): the game shown at `arcade/`. Change the game there, not here.
 
 ## Verified repository context (2026-09-04)
 
