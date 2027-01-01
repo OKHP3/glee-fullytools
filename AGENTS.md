@@ -74,10 +74,11 @@ dates and counts.
   supporting pages, the Toolbox hub, seven branch pages, 42 tool-ette pages,
   and the site's utility/fallback pages. HTML under `assets/`
   and `.agents/` is development or agent content and is excluded by site tools.
-- `assets/css/theme.css` is the shared stylesheet. Edit it in OverKill Hill only.
-  `scripts/sync-theme-css.py` brings it here, and a test fails when the copy was
-  changed locally. `app.js` and `mermaid-init.js` in `assets/js/` are shared the
-  same way but copied by hand, and no test compares them. `app.js` names the hash of
+- `assets/css/theme.css` is the shared stylesheet. `app.js` and `mermaid-init.js`
+  in `assets/js/` are shared too. Edit all three in OverKill Hill only.
+  `scripts/sync-theme-css.py` brings them here, and a test fails when a copy was
+  changed locally. `mermaid-init.js` waits until both sites use the same Mermaid
+  version. `app.js` names the hash of
   `glee-site-enhancements.js`, so editing that file also needs an `app.js` change
   in OverKill Hill. `assets/js/app.js` provides
   shared browser behavior, including navigation, search, theme handling, and
