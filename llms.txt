@@ -8,7 +8,7 @@
 > wonder. The brand is coral, cream, and playful. The tools are practical.
 > OpenAI retired Custom GPTs on December 11, 2026 for most accounts and
 > workspaces. The 42 Tool-ette pages describe the original concepts; none links
-> to a working GPT, and the first replacement is
+> to a working GPT, and the first replacement linked here is
 > an early Toolbox plugin: version 0.1.0, seven skills covering all 42 ideas,
 > installable in Claude Code.
 > See <https://glee-fully.tools/next-chapter/>.
