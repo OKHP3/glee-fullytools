@@ -33,7 +33,8 @@ See the [public transition page](https://glee-fully.tools/next-chapter/).
 
 The catalog preserves 42 Tool-ettes. All 42 are marked unavailable because their
 original GPTs are retired. The pages stay as concept records and link to the
-transition page instead of ChatGPT.
+transition page instead of ChatGPT. That page also introduces the first
+replacement, the early [Glee-fully Toolbox plugin](https://glee-fully.tools/next-chapter/#toolbox-plugin).
 The authoritative inventory and completion contract live in
 [`docs/suite-promise.md`](docs/suite-promise.md).
 

@@ -144,7 +144,7 @@
     <link rel="manifest" href="/site.webmanifest" />    <meta name="view-transition" content="same-origin" />
 
 
-    <meta name="search-index-version" content="957e0d7c"> <!-- AUTOGEN:SEARCH-INDEX-VERSION -->
+    <meta name="search-index-version" content="5535bf75"> <!-- AUTOGEN:SEARCH-INDEX-VERSION -->
   </head>
 
   <body class="glee-main glee-transition-page">
@@ -198,13 +198,27 @@
       <nav class="glee-breadcrumb" aria-label="Breadcrumb"><ol class="glee-breadcrumb-list"><li class="glee-breadcrumb-item"><a href="/">Home</a></li><li class="glee-breadcrumb-item glee-breadcrumb-current" aria-current="page">Our Next Chapter</li></ol></nav>
       <section class="hero glee-hero" aria-labelledby="hero-title">
         <div class="container hero-inner"><article class="glee-hero-card">
-          <p class="eyebrow">A note from Jamie | December 31, 2026</p>
+          <p class="eyebrow">A note from Jamie | January 1, 2027</p>
           <h1 id="hero-title">The ideas are staying.<br>The platform is changing.</h1>
           <p class="hero-tagline">Custom GPTs helped me turn ideas into useful companions for life, work and wonder. Building them was a remarkable learning chapter. Now I am working on what comes next.</p>
           <div class="site-status site-status--glee" aria-label="Migration status"><p class="site-status-eyebrow">Platform transition underway</p><p class="site-status-body">OpenAI retired Custom GPTs on <strong>December 11, 2026</strong> for most accounts and workspaces. I am actively working to preserve and replatform the concepts, solutions and systems built around them.</p></div>
-          <div class="hero-actions"><a class="btn btn-primary" href="/toolbox/">Browse the original catalog</a><a class="btn btn-secondary" href="/foundry/">Meet the FoundRy</a></div>
+          <div class="hero-actions"><a class="btn btn-primary" href="#toolbox-plugin">Try the Toolbox plugin</a><a class="btn btn-secondary" href="/toolbox/">Browse the original catalog</a></div>
         </article></div>
       </section>
+      <section class="section content-section stripe-bg" id="toolbox-plugin" aria-labelledby="toolbox-plugin-title"><div class="container">
+        <header class="section-header"><h2 id="toolbox-plugin-title" class="section-title">The first rebuild is ready to try</h2><p class="section-subtitle">Glee&#8209;fully Toolbox is one free plugin with seven skills, rebuilt from all 42 Tool&#8209;ettes. Say what you need in plain words, and your assistant picks the skill that fits.</p></header>
+        <div class="grid grid-3">
+          <article class="card"><h3>What's inside</h3><p>One skill for each branch: <a href="/toolbox/01-discovered-careers/">Discovered Careers</a>, <a href="/toolbox/02-treasured-finds/">Treasured Finds</a>, <a href="/toolbox/03-tasty-tracker/">Tasty Tracker</a>, <a href="/toolbox/04-travelers-guide/">Traveler's Guide</a>, <a href="/toolbox/05-organized-life/">Organized Life</a>, <a href="/toolbox/06-healthy-bee-ing/">Healthy Bee&#8209;ing</a> and <a href="/toolbox/07-identity-known/">Identity Known</a>.</p></article>
+          <article class="card"><h3>Where it works</h3><p>You can install it in Claude Code today. The skill folders use the open Agent Skills format, so other assistants that read it may work too. It hasn't been tested in ChatGPT, Codex, Copilot or Gemini.</p></article>
+          <article class="card"><h3>What to know first</h3><p>This is version 0.1.0, an early release for testing. It passed written test cases with Claude models, which isn't the same as real life. It has no storage of its own, so copy anything you want to keep. Healthy Bee&#8209;ing keeps notes. It doesn't diagnose.</p></article>
+        </div>
+        <div class="card mt-4">
+        <h3>Install it in Claude Code</h3>
+        <pre tabindex="0" aria-label="Install commands"><code>claude plugin marketplace add OKHP3/glee-fullytools-foundry
+claude plugin install glee-fully-toolbox@glee-fully</code></pre>
+        <p>The first command downloads the whole FoundRy library, a few hundred megabytes. Copying only the skill folders you want is lighter, and the guide shows where they are.</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="https://github.com/OKHP3/glee-fullytools-foundry/blob/main/plugins/glee-fully-toolbox/README.md" target="_blank" rel="noopener noreferrer">Open the plugin guide</a><a class="btn btn-secondary" href="https://github.com/OKHP3/glee-fullytools-foundry/blob/main/products/toolbox-plugin-tests.md" target="_blank" rel="noopener noreferrer">Read the test record</a></div>
+      </div></div></section>
       <section class="section content-section" aria-labelledby="moving-forward"><div class="container">
         <header class="section-header"><h2 id="moving-forward" class="section-title">Carrying the useful parts forward</h2><p class="section-subtitle">The learning, methods and care belong to the work, even when its platform changes.</p></header>
         <div class="grid grid-3">
@@ -218,12 +232,12 @@
         <ul class="feature-list">
           <li><strong>The catalog remains a record of the original ideas.</strong> Descriptions and names help you find the work; they do not certify a finished replacement.</li>
           <li><strong>The old launch links are gone from this catalog.</strong> If you saved one, OpenAI says a GPT link now shows Not Found unless its creator migrated it, and a migrated link opens only for people with access.</li>
-          <li><strong>A replacement is ready only when its page says so.</strong> I will share a new destination after review, testing and access checks. There is no blanket promise that every concept will migrate unchanged or on the same schedule.</li>
+          <li><strong>The Tool-ette pages still describe the original GPTs.</strong> The Toolbox plugin above is the first replacement I am sharing. I will add others after review, testing and access checks. There is no blanket promise that every concept will migrate unchanged or on the same schedule.</li>
           <li><strong>Your past conversations do not automatically move.</strong> OpenAI says you can still read saved chats, but you can't send new messages to a retired GPT. Its migration workflow does not transfer GPT conversations or automatically give existing users access to a replacement plugin.</li>
         </ul>
         <p>This transition concerns Custom GPTs in ChatGPT. It does not mean that every AI agent, bot, skill or Glee-fully web tool has been retired. The Arcade remains its own web experience.</p>
         <p><a href="https://help.openai.com/en/articles/20001519-custom-gpt-retirement-and-migration-faq" target="_blank" rel="noopener noreferrer">Read OpenAI's retirement and migration FAQ</a>. Workspaces with an approved deferral and FedRAMP workspaces have later dates; follow the notice for your account or workspace.</p>
-        <p><strong>Status as of December 31, 2026:</strong> migration work is underway. This page announces the direction and the transition, not a completed portfolio migration.</p>
+        <p><strong>Status as of January 1, 2027:</strong> one early plugin is ready to try, and migration work is still underway. This is not a completed portfolio migration.</p>
         <div class="hero-actions"><a class="btn btn-primary" href="/contact/">Ask about a particular tool</a><a class="btn btn-secondary" href="/search/">Search the catalog</a></div>
       </div></section>
     </main>

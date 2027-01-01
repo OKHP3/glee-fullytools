@@ -23,7 +23,8 @@ The Glee-fully Tools site is publicly deployed at `https://glee-fully.tools` and
 actively maintained. The current phase is **active growth and refinement**.
 The original Custom GPTs are retired, their concepts are being replatformed as
 Agent Skills and plugins, and the toolbox structure is stable. The public site is
-a catalog and routing hub; it does not imply that a replacement is ready.
+a catalog and routing hub; the one replacement it links is the
+early Glee-fully Toolbox plugin on `/next-chapter/`.
 
 The complete promise, inventory vocabulary, publication states, and completion
 criteria are maintained in [`docs/suite-promise.md`](docs/suite-promise.md).

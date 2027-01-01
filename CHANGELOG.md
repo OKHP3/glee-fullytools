@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Introduced the early Glee-fully Toolbox plugin on `/next-chapter/`, with links from
+  the homepage and the Toolbox, and its limits stated beside the install commands.
+- Updated the legal page for the retired GPTs and the new plugins and skills.
+
 - Fixed the publish run, which stopped on a font script that only AskJamie pages
   load. Pull requests now stage the public files too, so this shows up before a merge.
 - Added the OverKill Hill P³ Discord invite to the Connect list in every footer,

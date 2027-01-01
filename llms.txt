@@ -1,6 +1,6 @@
 # Glee-fully Tools
 
-> Last-Updated: 2026-12-31
+> Last-Updated: 2027-01-01
 
 > Glee-fully Tools is the personal-utility arm of the OverKill Hill P³
 > ecosystem -- a public catalog of bright, focused "Tool-ettes"
@@ -8,7 +8,9 @@
 > wonder. The brand is coral, cream, and playful. The tools are practical.
 > OpenAI retired Custom GPTs on December 11, 2026 for most accounts and
 > workspaces. The 42 Tool-ette pages describe the original concepts; none links
-> to a working GPT, and no replacement is announced until its page says so.
+> to a working GPT, and the first replacement is
+> an early Toolbox plugin: version 0.1.0, seven skills covering all 42 ideas,
+> installable in Claude Code.
 > See <https://glee-fully.tools/next-chapter/>.
 
 This site is the public catalog and showcase for Glee-fully Tools at
