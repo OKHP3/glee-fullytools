@@ -132,6 +132,6 @@ This repository is the public Glee-fully site and catalog. New Tools and Tool-et
   footer, scripts, CSS, JSON-LD scaffold; every page-specific value is a
   `{{PLACEHOLDER}}` token. Documented in `assets/templates/INDEX.md`. The
   current templates are maintained directly as nine structural files; the
-  superseded `scripts/generate-templates.py` generator should not be rerun.
+  superseded `scripts/archive/generate-templates.py` generator should not be rerun.
   Templates are dev artifacts and are excluded from the sitemap, search index,
   feed, and every validator.
