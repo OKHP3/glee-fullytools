@@ -7,8 +7,9 @@ and completion criteria are in [`docs/suite-promise.md`](suite-promise.md).
 ## Current phase - Active platform transition
 
 - Maintain the public catalog and routing hub while the retired GPT concepts are replatformed.
-  All 42 Tool-ettes are unavailable until a reviewed replacement is linked.
-- Keep the 63-file / 60-indexable-page / 7-branch / 42-Tool-ette / 49-feed-entry
+  All 42 original Tool-ettes stay Unavailable. `/next-chapter/#toolbox-plugin`
+  links the first replacement, the early Glee-fully Toolbox plugin.
+- Keep the 65-file / 62-indexable-page / 7-branch / 42-Tool-ette / 49-feed-entry
   vocabulary synchronized with the contract.
 - Use [`config/public-inventory.json`](../config/public-inventory.json) as the
   shared scope contract for generated discovery outputs and release checks.
