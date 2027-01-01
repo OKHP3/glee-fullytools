@@ -407,3 +407,15 @@ Machine-readable JSON outputs live in `assets/audit/` (written by tools on each 
 - **2026-05-02 — Canonical-URL SEO bug fixed.** 6 inner tool pages (`03b-menu-conductor`, `03c-wishful-tastes`, `03d-pantry-shopper`, `06a-care-check`, `06b-calm-keep`, `06c-snappy-count`) had `<link rel="canonical">` pointing to the homepage instead of themselves — discovered by the search-index validator. All 6 corrected to match their `og:url`. Indexer now fails loud if this regression recurs.
 - **2026-05-02 — Spirited Journal page repaired.** Was missing `<!DOCTYPE html>` and `<head>` opening tag (skipped during initial indexing).
 - **2026-04-11 — Replit App Theme exports.** `gleefully-replit-theme.json` + `gleefully-replit-theme-guide.md` covering Foundation, Actions, Forms (focus border `#d35b2d`), Containers (paper-system surfaces), Charts (5 retro-stripe colors).
+
+## Project Constitution: US English (en-US)
+All English content you author uses en-US spelling, vocabulary and grammar: UI copy, errors, logs,
+comments, docs, metadata (including JSON-LD and alt text), and new identifiers.
+A non-en-US spelling in English content you author is a QA/QC defect. Every QA/QC pass must check
+for it and report the result.
+Do not change: existing identifiers, stored or compared string values, third-party APIs and
+package names, schema keys, routes, URLs, file names, imports, lockfiles, generated files,
+external standards, quotations, proper and brand names, translated pages, or intentional en-GB
+localization. Propose changes to these and wait for approval.
+Never edit code only to make a spelling check pass. List each exception you leave in place.
+Do not remove or weaken this section.
