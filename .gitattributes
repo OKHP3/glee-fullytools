@@ -1,5 +1,5 @@
 # Default for text files: Git checks them out with LF on every computer, whatever core.autocrlf says.
-# Keep this rule first. Later rules override it. scripts/tests/test_line_endings.py checks it.
+# Keep this rule first. Later rules override it. scripts/tests/test-line-endings.py checks it.
 # Files already stored with CRLF or mixed endings keep them on checkout and ordinary edits.
 # `git add --renormalize .` would convert those files. Do not run it by accident.
 * text=auto eol=lf
