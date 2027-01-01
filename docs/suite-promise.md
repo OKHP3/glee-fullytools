@@ -1,7 +1,7 @@
 # Glee-fully Tools  -  Suite Promise
 
 **Status:** Current contract  
-**Last reviewed:** 2026-12-31<br>
+**Last reviewed:** 2027-01-01<br>
 **Owner:** Project owner  
 **Current phase:** Active platform transition
 
@@ -16,7 +16,7 @@ OpenAI's [retirement and migration FAQ](https://help.openai.com/en/articles/2000
 
 The owner is actively preserving and replatforming concepts as reusable Agent Skills and plugins. The [public next chapter page](/next-chapter/) explains this direction. All 50 catalog pages and nine supporting pages present inline disclosures that work without JavaScript. Every indexed page links to the transition page.
 
-The register below shows the current state; the September 4, 2026 audit keeps the earlier one. It does not certify skill or plugin readiness. A replacement needs separately recorded review, tests and access verification before a new launch destination is announced. The catalog no longer links to any original GPT. On December 31, 2026 the 25 remaining launch destinations were withdrawn and all 42 Tool-ettes moved to Unavailable, because a retired GPT link shows Not Found unless its creator migrated it, and a migrated link opens only for people with access.
+The register below shows the current state; the September 4, 2026 audit keeps the earlier one. It does not certify skill or plugin readiness. A replacement needs separately recorded review, tests and access verification before a new launch destination is announced. The first replacement linked from this site is the Glee-fully Toolbox plugin 0.1.0 on `/next-chapter/#toolbox-plugin`. Its [test record](https://github.com/OKHP3/glee-fullytools-foundry/blob/main/products/toolbox-plugin-tests.md) covers Claude models only, and a January 1, 2027 check installed it in Claude Code 2.1.358 straight from GitHub. The Tool-ette page states are unchanged. The catalog no longer links to any original GPT. On December 31, 2026 the 25 remaining launch destinations were withdrawn and all 42 Tool-ettes moved to Unavailable, because a retired GPT link shows Not Found unless its creator migrated it, and a migrated link opens only for people with access.
 
 ## The promise
 
