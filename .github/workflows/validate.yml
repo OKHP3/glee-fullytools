@@ -182,6 +182,7 @@ jobs:
       - name: Run publication and offline release regressions
         run: |
           python3 scripts/tests/test-reconciliation.py
+          python3 scripts/tests/test_line_endings.py
           python3 scripts/tests/test_sync_css_version.py
           python3 scripts/tests/test_sync_theme_css.py
           python3 scripts/tests/test-pages-validation-evidence.py

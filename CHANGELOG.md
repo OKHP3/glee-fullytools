@@ -21,6 +21,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   still presented them as available. All 42 Tool-ettes are now Unavailable, each
   page links to `/next-chapter/`, and sibling links point to catalog pages.
 
+- Make LF the default line ending in `.gitattributes`, so a Windows checkout read from Linux no longer shows
+  unchanged files as modified. `scripts/tests/test_line_endings.py` checks it. No stored file changes its bytes.
 - Added `docs/suite-promise.md` as the authoritative contract for the current
   vision, public-vs-external boundary, inventory vocabulary, Tool-ette
   publication states, owner decisions, and phase completion criteria.
