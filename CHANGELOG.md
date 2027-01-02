@@ -12,6 +12,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   text again where they had dropped below it.
 - Seven links on Spirited Journal and Menu Conductor that went nowhere now open the Tool-ettes they describe, under
   their current names. `scripts/tests/test-page-markup.py` checks for both problems.
+- Made dark mode readable on every page. Text was dark on a dark background, or pale on
+  a pale panel. The fix is in the shared `theme.css` (OverKill Hill pull request 441).
 - Introduced the early Glee-fully Toolbox plugin on `/next-chapter/`, with links from
   the homepage and the Toolbox, and its limits stated beside the install commands.
 - Updated the legal page for the retired GPTs and the new plugins and skills.
