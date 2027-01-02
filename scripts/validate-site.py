@@ -445,28 +445,28 @@ def main(validated_commit: str | None = None) -> int:
     adr_drift_issue = _check_adr_index_sync()
     if adr_drift_issue:
         print(f"\nADR index drift: {adr_drift_issue}")
-        print("  Fix: update docs/adr/README.md index table and AGENTS.md section 2.2.1")
+        print("  Fix: update docs/adr/README.md index table and docs/site-repo-standard.md section 2.2.1")
         record_global(f"ADR index drift: {adr_drift_issue}", warning=True)
 
-    # ── Global invariant: scripts/*.py count vs AGENTS.md classification table ─
+    # ── Global invariant: scripts/*.py count vs docs/site-repo-standard.md classification table
     # When a new .py script is added to scripts/ it must be classified in the
-    # AGENTS.md script-categories table.  This check catches the drift so the
+    # docs/site-repo-standard.md script-categories table.  This check catches the drift so the
     # table stays accurate without a manual audit.
-    # To fix: classify the script in AGENTS.md and bump <!-- STAT:SCRIPTS-PY -->.
+    # To fix: classify the script in docs/site-repo-standard.md and bump <!-- STAT:SCRIPTS-PY -->.
     scripts_drift = _check_scripts_py_drift()
     if scripts_drift:
         print(f"\nscripts/ count drift: {scripts_drift}")
-        print("  Fix: classify the script in AGENTS.md and bump <!-- STAT:SCRIPTS-PY -->")
+        print("  Fix: classify the script in docs/site-repo-standard.md and bump <!-- STAT:SCRIPTS-PY -->")
         record_global(f"scripts/ count drift: {scripts_drift}")
 
-    # ── Global invariant: scripts/*.mjs + *.sh count vs AGENTS.md ────────────
+    # ── Global invariant: scripts/*.mjs + *.sh count vs docs/site-repo-standard.md ────────────
     # When a new non-Python runner is added to scripts/ it must be classified
-    # in the AGENTS.md script-categories table.  This check catches the drift.
-    # To fix: classify the script in AGENTS.md and bump <!-- STAT:SCRIPTS-OTHER -->.
+    # in the docs/site-repo-standard.md script-categories table.  This check catches the drift.
+    # To fix: classify the script in docs/site-repo-standard.md and bump <!-- STAT:SCRIPTS-OTHER -->.
     scripts_non_py_drift = _check_scripts_non_py_drift()
     if scripts_non_py_drift:
         print(f"\nscripts/ non-Python count drift: {scripts_non_py_drift}")
-        print("  Fix: classify the script in AGENTS.md and bump <!-- STAT:SCRIPTS-OTHER -->")
+        print("  Fix: classify the script in docs/site-repo-standard.md and bump <!-- STAT:SCRIPTS-OTHER -->")
         record_global(f"scripts/ non-Python count drift: {scripts_non_py_drift}")
 
     # ── Global invariant: og:image:alt / twitter:image:alt vs SVG aria-label ─
@@ -980,58 +980,62 @@ def _check_adr_index_sync() -> str:
 
 def _check_scripts_py_drift() -> str:
     """Return an error string when the scripts/*.py count on disk does not match
-    the <!-- STAT:SCRIPTS-PY --> marker in AGENTS.md.
+    the <!-- STAT:SCRIPTS-PY --> marker in docs/site-repo-standard.md.
 
     A mismatch means a new script was added (or removed) without updating the
     classification table, prompting the maintainer to classify it.
-    Returns empty string when counts agree or the marker is absent."""
-    agents_md = ROOT / "AGENTS.md"
+    Returns empty string when counts agree."""
+    standard_md = ROOT / "docs" / "site-repo-standard.md"
     scripts_dir = ROOT / "scripts"
-    if not agents_md.exists() or not scripts_dir.is_dir():
+    if not scripts_dir.is_dir():
         return ""
+    if not standard_md.exists():
+        return "docs/site-repo-standard.md not found"
 
     live_count = len(list(scripts_dir.glob("*.py")))
-    agents_text = agents_md.read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"<!-- STAT:SCRIPTS-PY -->(\d+)<!-- /STAT:SCRIPTS-PY -->", agents_text)
+    standard_text = standard_md.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"<!-- STAT:SCRIPTS-PY -->(\d+)<!-- /STAT:SCRIPTS-PY -->", standard_text)
     if not m:
-        return "STAT:SCRIPTS-PY marker not found in AGENTS.md"
+        return "STAT:SCRIPTS-PY marker not found in docs/site-repo-standard.md"
     recorded = int(m.group(1))
     if live_count != recorded:
         return (
-            f"scripts/*.py count is {live_count} but AGENTS.md documents {recorded} "
+            f"scripts/*.py count is {live_count} but docs/site-repo-standard.md documents {recorded} "
             f"(drift {live_count - recorded:+d}). "
-            f"Classify the new/removed script in AGENTS.md and bump the STAT:SCRIPTS-PY marker."
+            f"Classify the new/removed script in docs/site-repo-standard.md and bump the STAT:SCRIPTS-PY marker."
         )
     return ""
 
 
 def _check_scripts_non_py_drift() -> str:
     """Return an error string when the scripts/*.mjs + scripts/*.sh count on disk
-    does not match the <!-- STAT:SCRIPTS-OTHER --> marker in AGENTS.md.
+    does not match the <!-- STAT:SCRIPTS-OTHER --> marker in docs/site-repo-standard.md.
 
     A mismatch means a new non-Python runner was added (or removed) without
     updating the classification table, prompting the maintainer to classify it.
-    Returns empty string when counts agree or the marker is absent."""
-    agents_md = ROOT / "AGENTS.md"
+    Returns empty string when counts agree."""
+    standard_md = ROOT / "docs" / "site-repo-standard.md"
     scripts_dir = ROOT / "scripts"
-    if not agents_md.exists() or not scripts_dir.is_dir():
+    if not scripts_dir.is_dir():
         return ""
+    if not standard_md.exists():
+        return "docs/site-repo-standard.md not found"
 
     live_count = (
         len(list(scripts_dir.glob("*.mjs")))
         + len(list(scripts_dir.glob("*.sh")))
     )
-    agents_text = agents_md.read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"<!-- STAT:SCRIPTS-OTHER -->(\d+)<!-- /STAT:SCRIPTS-OTHER -->", agents_text)
+    standard_text = standard_md.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"<!-- STAT:SCRIPTS-OTHER -->(\d+)<!-- /STAT:SCRIPTS-OTHER -->", standard_text)
     if not m:
-        return "STAT:SCRIPTS-OTHER marker not found in AGENTS.md"
+        return "STAT:SCRIPTS-OTHER marker not found in docs/site-repo-standard.md"
     recorded = int(m.group(1))
     if live_count != recorded:
         return (
-            f"scripts/*.mjs + scripts/*.sh count is {live_count} but AGENTS.md "
+            f"scripts/*.mjs + scripts/*.sh count is {live_count} but docs/site-repo-standard.md "
             f"documents {recorded} "
             f"(drift {live_count - recorded:+d}). "
-            f"Classify the new/removed script in AGENTS.md and bump the "
+            f"Classify the new/removed script in docs/site-repo-standard.md and bump the "
             f"STAT:SCRIPTS-OTHER marker."
         )
     return ""
