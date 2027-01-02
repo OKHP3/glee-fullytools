@@ -7,9 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
-- Moved the folder tree, folder descriptions, and folder inventory out of `AGENTS.md`
-  into `docs/site-repo-standard.md`, and left a short "where files go" table. The site
-  validator reads its script counts from the new page. No rule or page changed.
+- Repaired the page markup on 44 Toolbox pages. On Career Seeker, Present Hoarder, Menu Conductor and Pantry Shopper,
+  the whole page had slipped into the tilted hero card and ran off its edge. Illustrations also sit beside the hero
+  text again where they had dropped below it.
+- Seven links on Spirited Journal and Menu Conductor that went nowhere now open the Tool-ettes they describe, under
+  their current names. `scripts/tests/test-page-markup.py` checks for both problems.
 - Made dark mode readable on every page. Text was dark on a dark background, or pale on
   a pale panel. The fix is in the shared `theme.css` (OverKill Hill pull request 441).
 - Introduced the early Glee-fully Toolbox plugin on `/next-chapter/`, with links from
@@ -44,6 +46,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   stack baseline in CI while preserving optional tooling, operating guidance,
   archives, and audit records. Checker failures cannot report success;
   automatic repairs preserve the Git index. Cross-site migration remains proposed.
+- Moved the folder tree, folder descriptions, and folder inventory out of `AGENTS.md`
+  into `docs/site-repo-standard.md`, and left a short "where files go" table. The site
+  validator reads its script counts from the new page. No rule or page changed.
 
 ---
 

@@ -183,6 +183,7 @@ jobs:
         run: |
           python3 scripts/tests/test-reconciliation.py
           python3 scripts/tests/test-line-endings.py
+          python3 scripts/tests/test-page-markup.py
           python3 scripts/tests/test_sync_css_version.py
           python3 scripts/tests/test_sync_theme_css.py
           python3 scripts/tests/test-pages-validation-evidence.py
