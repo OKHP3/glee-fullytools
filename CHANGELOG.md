@@ -49,6 +49,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Moved the folder tree, folder descriptions, and folder inventory out of `AGENTS.md`
   into `docs/site-repo-standard.md`, and left a short "where files go" table. The site
   validator reads its script counts from the new page. No rule or page changed.
+- Brought `theme.css` level with OverKill Hill (pull requests 453 and 457 there). The
+  "Keep exploring" links at the end of each Tool-ette page now show as cards, and pages
+  in light mode show this site's own cream background instead of a cool blue-gray.
 
 ---
 
