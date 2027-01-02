@@ -305,6 +305,14 @@ function enhanceMermaidLinks(node) {
   });
 }
 
+// The container carries the image role and its name. Mermaid gives the drawing
+// inside a second, unnamed image role, so leave that one out. A diagram with
+// links is a group instead, and its drawing stays readable.
+function hideNamedDrawing(node) {
+  if (node.getAttribute("role") !== "img" || !node.getAttribute("aria-label")) return;
+  node.querySelector("svg")?.setAttribute("aria-hidden", "true");
+}
+
 function showUniverseRenderFailure(node) {
   const status = node
     .closest(".askjamie-mermaid-shell")
@@ -340,6 +348,7 @@ function renderOne(node) {
     })
     .then(() => {
       enhanceMermaidLinks(node);
+      hideNamedDrawing(node);
       showFirstNode(node);
     })
     .catch((err) => {

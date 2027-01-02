@@ -4449,7 +4449,7 @@ body:not(.glee-main):not(.askjamie-main) .hero h1 {
 }
 
 /* For the “What happens at the Hill?” section */
-body:not(.glee-main):not(.askjamie-main) .hero-forge-card h3 {
+body:not(.glee-main):not(.askjamie-main) .hero-forge-card :is(h2, h3) {
   font-size: clamp(1.2rem, 2.1vw, 1.6rem);  /* Size tuned for this secondary heading */
   font-weight: 600;
   letter-spacing: 0.06em;      /* Consistent letter-spacing */
@@ -5063,7 +5063,8 @@ sentinel artwork used on this error page, we override two rules:
   margin-bottom: 1.25rem;
 }
 
-.sidebar-widget h4 {
+.sidebar-widget h4,
+body:not(.glee-main):not(.askjamie-main) .article-sidebar .sidebar-widget h2 {
   font-size: 0.78rem;
   text-transform: uppercase;
   letter-spacing: 0.18em;
@@ -5071,6 +5072,13 @@ sentinel artwork used on this error page, we override two rules:
   margin-bottom: 0.75rem;
   font-family: var(--font-body);
   font-weight: 600;
+}
+
+body:not(.glee-main):not(.askjamie-main) .article-body .article-jump-nav h2 {
+  font-size: 1.1rem;
+  margin: 2rem 0 0.5rem;
+  color: var(--color-amber-text);
+  text-transform: uppercase;
 }
 
 .sidebar-widget p {
@@ -5453,7 +5461,7 @@ sentinel artwork used on this error page, we override two rules:
   transform: translateY(-2px);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
 }
-.diagram-card h4 {
+.diagram-card :is(h2, h3, h4) {
   margin: 0 0 0.4rem;
   color: var(--color-link-hover);
   font-size: 0.95rem;
@@ -5579,10 +5587,21 @@ sentinel artwork used on this error page, we override two rules:
   border-radius: var(--radius-md);
   padding: 1.25rem;
 }
-.download-format h4 {
+.download-format :is(h3, h4) {
   margin: 0 0 0.4rem;
   color: var(--color-link-hover);
   font-size: 0.95rem;
+}
+/* These card titles keep one look at any heading level. */
+body:not(.glee-main):not(.askjamie-main) .article-body :is(.diagram-card, .download-format) h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: none;
+}
+body:not(.glee-main):not(.askjamie-main) .diagram-card h2 {
+  font-weight: 700;
+  letter-spacing: normal;
 }
 .download-format > p {
   margin: 0 0 0.75rem;
@@ -6217,6 +6236,16 @@ html[data-theme="light"] .family-chip--beta { color: var(--color-amber-text); }
 html[data-theme="light"] :is(.family-chip--proposal, .mobile-mode-label--mobile) { color: #1d4ed8; }
 html[data-theme="light"] .sidebar-links .sidebar-tool-link { color: #b8134a; }
 html[data-theme="light"] .sidebar-links .sidebar-tool-link:is(:hover, :focus-visible) { color: #8f0f3a; }
+
+/* Links in text match .link-amber. The base link style has no color or underline.
+   :where() keeps this rule weak, so any class that styles its own links wins. */
+main a:where(
+  body:not(.glee-main):not(.askjamie-main) :is(p, li, td, dd, figcaption, .skill-note, .capability-transition-notice) a:not([class])
+):where(:not(nav a, aside li a, .hero-eyebrow a, .latest-submenu a, .gpt-hero a)) {
+  color: var(--color-amber-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 /* Color alone does not mark a link inside a sentence. */
 :is(.why-note, .relationship-card p, .family-tier p, .embed-note, .embed-disclosure, .dsl-note, .faq-a) a,
