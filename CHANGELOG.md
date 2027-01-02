@@ -52,6 +52,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Brought `theme.css` level with OverKill Hill (pull requests 453 and 457 there). The
   "Keep exploring" links at the end of each Tool-ette page now show as cards, and pages
   in light mode show this site's own cream background instead of a cool blue-gray.
+- Brought `theme.css` and `mermaid-init.js` level with OverKill Hill (pull requests 450,
+  461 and 462 there). Nothing changes on this site's pages.
 
 ---
 
