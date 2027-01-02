@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+- Moved the folder tree, folder descriptions, and folder inventory out of `AGENTS.md`
+  into `docs/site-repo-standard.md`, and left a short "where files go" table. The site
+  validator reads its script counts from the new page. No rule or page changed.
 - Introduced the early Glee-fully Toolbox plugin on `/next-chapter/`, with links from
   the homepage and the Toolbox, and its limits stated beside the install commands.
 - Updated the legal page for the retired GPTs and the new plugins and skills.

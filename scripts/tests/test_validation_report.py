@@ -1973,7 +1973,7 @@ class ValidationReportTests(unittest.TestCase):
                         mock.call("  Fix: python3 scripts/sync-portfolio-stats.py"),
                         mock.call(f"\nADR index drift: {failed_warning}"),
                         mock.call(
-                            "  Fix: update docs/adr/README.md index table and AGENTS.md section 2.2.1"
+                            "  Fix: update docs/adr/README.md index table and docs/site-repo-standard.md section 2.2.1"
                         ),
                     ])
                     output.reset_mock()
