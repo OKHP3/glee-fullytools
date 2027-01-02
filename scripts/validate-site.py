@@ -984,11 +984,13 @@ def _check_scripts_py_drift() -> str:
 
     A mismatch means a new script was added (or removed) without updating the
     classification table, prompting the maintainer to classify it.
-    Returns empty string when counts agree or the marker is absent."""
+    Returns empty string when counts agree."""
     standard_md = ROOT / "docs" / "site-repo-standard.md"
     scripts_dir = ROOT / "scripts"
-    if not standard_md.exists() or not scripts_dir.is_dir():
+    if not scripts_dir.is_dir():
         return ""
+    if not standard_md.exists():
+        return "docs/site-repo-standard.md not found"
 
     live_count = len(list(scripts_dir.glob("*.py")))
     standard_text = standard_md.read_text(encoding="utf-8", errors="replace")
@@ -1011,11 +1013,13 @@ def _check_scripts_non_py_drift() -> str:
 
     A mismatch means a new non-Python runner was added (or removed) without
     updating the classification table, prompting the maintainer to classify it.
-    Returns empty string when counts agree or the marker is absent."""
+    Returns empty string when counts agree."""
     standard_md = ROOT / "docs" / "site-repo-standard.md"
     scripts_dir = ROOT / "scripts"
-    if not standard_md.exists() or not scripts_dir.is_dir():
+    if not scripts_dir.is_dir():
         return ""
+    if not standard_md.exists():
+        return "docs/site-repo-standard.md not found"
 
     live_count = (
         len(list(scripts_dir.glob("*.mjs")))

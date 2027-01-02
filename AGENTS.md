@@ -325,17 +325,17 @@ for a sibling site. For everyday edits, this table is enough.
 | What you are adding | Where it goes | Rule |
 |---|---|---|
 | Page | Its own folder, as `index.html` | Written directly as HTML. Rebuild the search index after a content change |
-| CSS | `assets/css/theme.css` | The only stylesheet. Edit it in OverKill Hill; `scripts/sync-theme-css.py` brings it here |
+| CSS | `assets/css/theme.css` | The only stylesheet. Do not add page or component files. Edit it in OverKill Hill; `scripts/sync-theme-css.py` brings it here |
 | Browser JavaScript | `assets/js/` | Served as is, with no build step. `app.js` and `mermaid-init.js` are edited in OverKill Hill. Node tools go in `scripts/` |
 | Third-party library | `assets/vendor/<name>/` | Pinned and self-hosted |
-| Site data | `assets/data/` | Do not hand-edit a generated file, such as the search index. Run its script. `sparkle.json` is edited by hand |
+| Site data | `assets/data/` | Do not hand-edit a generated file, such as the search index. Run its script. `sparkle.json` is edited by hand; then run `scripts/sync-sparkle-fallback.py` |
 | Image | `assets/img/` | Favicons, `library/`, `tool-ettes/`, `toolbox/`, and `webp/` have their own subfolders. `webp/` holds script output only |
 | Visitor download | `assets/downloads/` | Finished files only |
 | Page template | `assets/templates/` | `template--<page-type>.html`, never a published page |
 | Audit or evaluation report | `assets/docs/` | Markdown written by a person or agent |
 | Machine-written QA output | `assets/audit/` | Dated records. Never edited by hand |
 | Planning or policy document | `docs/` | Superseded documents move to `docs/archive/` |
-| Maintenance script | `scripts/` | Classify it in `scripts/README.md` and update the count in `docs/site-repo-standard.md`. Do not run an archived script without reading its header |
+| Maintenance script | `scripts/` | Classify it in `scripts/README.md` and `docs/site-repo-standard.md`, and update the count there. Do not run an archived script without reading its header |
 
 Scripts that change HTML must carry an `<!-- AUTOGEN:<MARKER> -->` comment so a
 second run changes nothing. Do not remove content folders that are unique to a
